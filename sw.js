@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kas-jamaras-v2';
+const CACHE_NAME = 'kas-jamaras-v7';
 const assetsToCache = [
   './index.html',
   './dashboard-warga.html',
