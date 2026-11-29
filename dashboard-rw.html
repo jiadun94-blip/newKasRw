@@ -456,6 +456,16 @@
             margin-top: 4px;
             font-weight: 600;
         }
+        .info-auto-struk {
+            margin-top: 6px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--accent-glow);
+            border: 1px dashed var(--accent);
+            color: var(--accent);
+        }
 
         .btn-terima { background: var(--accent); color: #fff; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 10px; text-transform: uppercase; }
         .btn-toggle-view { background: var(--card-hover); border: 1px solid var(--border-color); color: var(--text-muted); padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
@@ -594,13 +604,23 @@
                 </div>
                 <div class="form-group">
                     <label for="kategoriTx">Kategori Transaksi</label>
-                    <select id="kategoriTx"></select>
+                    <select id="kategoriTx" onchange="onKategoriTxChange()"></select>
                 </div>
             </div>
-            <div class="form-group">
-                <label for="ketTx">Keterangan Catatan</label>
+
+            <!-- Keterangan Teks Manual (Untuk Kategori Umum & Insentif Linmas) -->
+            <div class="form-group" id="wrapKetText">
+                <label for="ketTx" id="labelKetTx">Keterangan Catatan</label>
                 <input type="text" id="ketTx" placeholder="Misal: Bantuan Sosial internal RW">
             </div>
+
+            <!-- Keterangan Dropdown Bulan & Tahun (Khusus Iuran Wajib RT 001 s/d 007) -->
+            <div class="form-group d-none" id="wrapKetBulanTahun">
+                <label for="ketBulanTahun">Keterangan Catatan (Periode Bulan &amp; Tahun)</label>
+                <select id="ketBulanTahun" onchange="updateInfoAutoStruk()"></select>
+                <div id="infoAutoStruk" class="info-auto-struk"></div>
+            </div>
+
             <button class="btn-simpan" onclick="simpanTransaksiRW()">Simpan Transaksi Pusat</button>
         </div>
 
@@ -1319,10 +1339,8 @@ Format JSON wajib:
         document.getElementById('rtTujuanWarga').value = document.getElementById('pilihRtTujuanScan').value;
 
         document.getElementById('noKk').value = (dataKk.no_kk || '').replace(/\D/g, '').slice(0, 16);
-        // No. Rumah dikosongkan sesuai format input manual petugas
         document.getElementById('noRumah').value = '';
 
-        // Status kependudukan: jika alamat mengandung JAMARAS -> Menetap, selain itu -> Sementara / Ngontrak
         const alamatRaw = (dataKk.alamat || '').trim();
         const hintEl = document.getElementById('hintAlamatKk');
         if (alamatRaw) {
@@ -1342,7 +1360,6 @@ Format JSON wajib:
             ? dataKk.anggota
             : [{ nik: '', nama_lengkap: '', tanggal_lahir: '', hubungan_keluarga: 'Kepala Keluarga' }];
 
-        // Anggota #1 mengisi langsung input utama (#nikWarga, #namaWarga, #tglLahir, #hubKeluarga)
         const pertama = listMentah[0];
         const nik1 = (pertama.nik || '').replace(/\D/g, '').slice(0, 16);
         document.getElementById('nikWarga').value = nik1;
@@ -1350,7 +1367,6 @@ Format JSON wajib:
         document.getElementById('tglLahir').value = formatTanggalIso(pertama.tanggal_lahir) || tebakTglLahirDariNik(nik1);
         document.getElementById('hubKeluarga').value = normalisasiHubungan(pertama.hubungan_keluarga, 0);
 
-        // Anggota #2..#N dibuat otomatis sesuai jumlah baris yang ada di KK
         const containerExtra = document.getElementById('containerAnggotaTambahan');
         containerExtra.innerHTML = '';
         for (let i = 1; i < listMentah.length; i++) {
@@ -1390,7 +1406,6 @@ Format JSON wajib:
 
         const daftarKirim = [];
 
-        // Anggota #1
         const nik1 = document.getElementById('nikWarga').value.replace(/\D/g, '');
         const nama1 = document.getElementById('namaWarga').value.trim();
         const tgl1 = document.getElementById('tglLahir').value;
@@ -1410,7 +1425,6 @@ Format JSON wajib:
             nama_lengkap: nama1, tanggal_lahir: tgl1, hubungan_keluarga: hub1, status_tinggal: status
         });
 
-        // Anggota #2..#N (jika ada)
         const extraCards = document.querySelectorAll('#containerAnggotaTambahan .extra-member-card');
         for (let i = 0; i < extraCards.length; i++) {
             const c = extraCards[i];
@@ -1534,6 +1548,70 @@ Format JSON wajib:
         }
     }
 
+    function inisialisasiDropdownBulanTahunKet() {
+        const select = document.getElementById('ketBulanTahun');
+        if (!select) return;
+        const sekarang = new Date();
+        const namaBulan = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+        const bulanSekarang = sekarang.getMonth();
+        const tahunSekarang = sekarang.getFullYear();
+        const defaultLabel = `${namaBulan[bulanSekarang]} ${tahunSekarang}`;
+
+        select.innerHTML = '';
+        for (let tahun = tahunSekarang - 1; tahun <= tahunSekarang + 1; tahun++) {
+            for (let b = 0; b < 12; b++) {
+                const label = `${namaBulan[b]} ${tahun}`;
+                const opsi = document.createElement('option');
+                opsi.value = label;
+                opsi.textContent = label;
+                select.appendChild(opsi);
+            }
+        }
+        select.value = defaultLabel;
+    }
+
+    function updateInfoAutoStruk() {
+        const katVal = document.getElementById('kategoriTx').value;
+        const infoEl = document.getElementById('infoAutoStruk');
+        const periode = document.getElementById('ketBulanTahun').value;
+        if (!infoEl) return;
+
+        if (katVal.startsWith("Iuran Wajib RT ")) {
+            const kodeRt = katVal.replace("Iuran Wajib ", ""); // misal: RT 001
+            infoEl.innerHTML = `🧾 Otomatis di Struk: Telah Diterima Dari <b>Ketua ${kodeRt}</b> | Kategori: <b>Iuran Wajib</b> | Untuk Pembayaran: <b>Iuran Wajib Bulan ${periode}</b>`;
+        }
+    }
+
+    function onKategoriTxChange() {
+        const katVal = document.getElementById('kategoriTx').value;
+        const wrapText = document.getElementById('wrapKetText');
+        const wrapBulan = document.getElementById('wrapKetBulanTahun');
+        const labelKet = document.getElementById('labelKetTx');
+        const inputKet = document.getElementById('ketTx');
+
+        if (katVal.startsWith("Iuran Wajib RT ")) {
+            wrapText.classList.add('d-none');
+            wrapBulan.classList.remove('d-none');
+            updateInfoAutoStruk();
+        } else {
+            wrapBulan.classList.add('d-none');
+            wrapText.classList.remove('d-none');
+            if (katVal === "Insentif Linmas") {
+                labelKet.innerText = "Keterangan Catatan (Nama Penerima Linmas)";
+                inputKet.placeholder = "Contoh: an. Linmas A, Linmas B";
+            } else if (katVal === "UPT & Watesa") {
+                labelKet.innerText = "Keterangan Catatan";
+                inputKet.placeholder = "Misal: Pembayaran UPT & Watesa bulan ini";
+            } else {
+                labelKet.innerText = "Keterangan Catatan";
+                inputKet.placeholder = tipeDipilih === 'masuk' ? "Misal: Bantuan Sosial internal RW" : "Misal: Pembelian ATK Sekretariat RW";
+            }
+        }
+    }
+
     function setTipe(tipe) {
         let bMasuk = document.getElementById('btnMasuk'); let bKeluar = document.getElementById('btnKeluar');
         let selectKat = document.getElementById('kategoriTx');
@@ -1542,11 +1620,30 @@ Format JSON wajib:
 
         if (tipe === 'masuk') {
             bMasuk.classList.add('active-masuk'); bKeluar.classList.remove('active-keluar');
-            selectKat.innerHTML = `<option value="Donasi Eksternal">Donasi Eksternal / Bantuan</option><option value="Sumbangan Warga">Sumbangan Langsung Warga</option><option value="Pemasukan Pusat Lainnya">Pemasukan Pusat Lainnya</option>`;
+            selectKat.innerHTML = `
+                <option value="Iuran Wajib RT 001">Iuran Wajib RT 001</option>
+                <option value="Iuran Wajib RT 002">Iuran Wajib RT 002</option>
+                <option value="Iuran Wajib RT 003">Iuran Wajib RT 003</option>
+                <option value="Iuran Wajib RT 004">Iuran Wajib RT 004</option>
+                <option value="Iuran Wajib RT 005">Iuran Wajib RT 005</option>
+                <option value="Iuran Wajib RT 006">Iuran Wajib RT 006</option>
+                <option value="Iuran Wajib RT 007">Iuran Wajib RT 007</option>
+                <option value="Donasi Eksternal">Donasi Eksternal / Bantuan</option>
+                <option value="Sumbangan Warga">Sumbangan Langsung Warga</option>
+                <option value="Pemasukan Pusat Lainnya">Pemasukan Pusat Lainnya</option>
+            `;
         } else {
             bKeluar.classList.add('active-keluar'); bMasuk.classList.remove('active-masuk');
-            selectKat.innerHTML = `<option value="Operasional RW">Operasional Pengurus RW</option><option value="Biaya Kegiatan Wilayah">Biaya Kegiatan Wilayah</option><option value="Santunan RW">Santunan Warga Pusat</option><option value="Pengeluaran Pusat Lainnya">Pengeluaran Pusat Lainnya</option>`;
+            selectKat.innerHTML = `
+                <option value="UPT & Watesa">UPT &amp; Watesa</option>
+                <option value="Insentif Linmas">Insentif Linmas</option>
+                <option value="Operasional RW">Operasional Pengurus RW</option>
+                <option value="Biaya Kegiatan Wilayah">Biaya Kegiatan Wilayah</option>
+                <option value="Santunan RW">Santunan Warga Pusat</option>
+                <option value="Pengeluaran Pusat Lainnya">Pengeluaran Pusat Lainnya</option>
+            `;
         }
+        onKategoriTxChange();
     }
 
     async function sambungPrinterBluetooth() {
@@ -1820,6 +1917,7 @@ Format JSON wajib:
             document.getElementById('formKasRW').classList.add('d-none');
         }
 
+        inisialisasiDropdownBulanTahunKet();
         setTipe('masuk');
         muatDataDashboard();
         loadPendingSetoran();
@@ -1976,22 +2074,53 @@ Format JSON wajib:
         if(!isBendahara) return;
         let rawNominal = document.getElementById('jumlahTx').value.replace(/\./g, '');
         let jumlahNum = parseInt(rawNominal) || 0;
-        let kategori = document.getElementById('kategoriTx').value;
-        let keterangan = document.getElementById('ketTx').value.trim();
+        let katDipilih = document.getElementById('kategoriTx').value;
+        let isIuranWajibRT = katDipilih.startsWith("Iuran Wajib RT ");
+
+        let kategoriFinal = "";
+        let keteranganFinal = "";
+        let pihakLuar = "";
+        let keteranganStruk = "";
+
+        if (isIuranWajibRT) {
+            const kodeRt = katDipilih.replace("Iuran Wajib ", ""); // RT 001 .. RT 007
+            const periodeBulanTahun = document.getElementById('ketBulanTahun').value;
+            if (jumlahNum <= 0 || !periodeBulanTahun) {
+                alert("⚠️ Harap isi nominal dan pilih periode bulan & tahun!");
+                return;
+            }
+            kategoriFinal = "Iuran Wajib";
+            pihakLuar = "Ketua " + kodeRt;
+            keteranganStruk = `Iuran Wajib Bulan ${periodeBulanTahun}`;
+            keteranganFinal = `Iuran Wajib ${kodeRt} Bulan ${periodeBulanTahun}`;
+        } else {
+            let ketManual = document.getElementById('ketTx').value.trim();
+            if (jumlahNum <= 0 || !ketManual) {
+                alert("⚠️ Harap isi nominal dan keterangan!");
+                return;
+            }
+            kategoriFinal = katDipilih;
+            keteranganFinal = ketManual;
+            keteranganStruk = ketManual;
+            pihakLuar = tipeDipilih === 'masuk'
+                ? (katDipilih.includes("Sumbangan Warga") ? "Warga RW Jamaras" : "Donatur / Pihak Eksternal")
+                : ketManual;
+        }
+
         let tgl = new Date().toISOString().split('T')[0];
         let refNo = 'KW-RW-' + Date.now().toString().slice(-6);
 
-        if (jumlahNum <= 0 || !keterangan) { alert("⚠️ Harap isi nominal dan keterangan!"); return; }
-
         let { error } = await _sb.from('transaksi1').insert([{
-            scope: 'RW_PUSAT', tipe: tipeDipilih, jumlah: jumlahNum, kategori: kategori, keterangan: keterangan, tanggal: tgl, status: 'selesai'
+            scope: 'RW_PUSAT',
+            tipe: tipeDipilih,
+            jumlah: jumlahNum,
+            kategori: kategoriFinal,
+            keterangan: keteranganFinal,
+            tanggal: tgl,
+            status: 'selesai'
         }]);
 
         if(error) { alert("Gagal menyimpan data: " + error.message); return; }
-
-        let pihakLuar = tipeDipilih === 'masuk' ? 
-            (kategori.includes("Sumbangan Warga") ? "Warga RW Jamaras" : "Donatur / Pihak Eksternal") : 
-            keterangan;
 
         const dataStruk = {
             refNo: refNo,
@@ -2000,8 +2129,8 @@ Format JSON wajib:
             pihakLuar: pihakLuar,
             tanggal: tgl,
             wilayah: "RW PUSAT",
-            kategori: kategori,
-            keterangan: keterangan,
+            kategori: kategoriFinal,
+            keterangan: keteranganStruk,
             jumlah: jumlahNum,
             penanggungJawab: "Hadiat Permana (Bendahara)"
         };
@@ -2010,7 +2139,8 @@ Format JSON wajib:
             await cetakStrukThermal58mm(dataStruk);
         }
 
-        document.getElementById('jumlahTx').value = ""; document.getElementById('ketTx').value = "";
+        document.getElementById('jumlahTx').value = "";
+        document.getElementById('ketTx').value = "";
         muatDataDashboard();
         bukaStrukDigital(dataStruk);
     }
@@ -2142,7 +2272,6 @@ Format JSON wajib:
             return;
         }
 
-        // Kelompokkan semua anggota per No. KK (disaring sesuai RT yang dipilih jika ada)
         const matchingKkOrder = [];
         const matchingKkSet = new Set();
         dataTampil.forEach(w => {
