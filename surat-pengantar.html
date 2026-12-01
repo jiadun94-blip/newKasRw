@@ -275,12 +275,14 @@
         .bio-colon { width: 18px; text-align: center; }
 
         .tte-wrapper {
-            margin-top: 34px;
+            margin-top: 30px;
             display: flex;
-            justify-content: flex-end;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
         }
         .tte-box {
-            width: 310px;
+            width: 300px;
             text-align: center;
         }
         .tte-qr-frame {
@@ -534,13 +536,6 @@
                 </div>
 
                 <div class="form-row">
-                    <div class="form-group">
-                        <label for="penandatanganPeran">Penandatangan</label>
-                        <select id="penandatanganPeran" onchange="onPenandatanganChange()">
-                            <option value="RT">Ketua RT</option>
-                            <option value="RW">Ketua RW</option>
-                        </select>
-                    </div>
                     <div class="form-group" id="wrapPilihRtTtd">
                         <label for="rtNomorSurat">Wilayah RT</label>
                         <select id="rtNomorSurat" onchange="onRtNomorSuratChange()">
@@ -553,11 +548,15 @@
                             <option value="07">RT 07</option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="namaKetuaRt">Nama Ketua RT</label>
+                        <input type="text" id="namaKetuaRt" placeholder="Nama lengkap Ketua RT" oninput="simpanNamaPenandatangan(); perbaruiPreviewSurat()">
+                    </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="namaPenandatangan">Nama Penandatangan (Pejabat RT/RW)</label>
-                    <input type="text" id="namaPenandatangan" placeholder="Nama lengkap Ketua RT / Ketua RW" oninput="simpanNamaPenandatangan(); perbaruiPreviewSurat()">
+                    <label for="namaKetuaRw">Nama Ketua RW (Mengetahui)</label>
+                    <input type="text" id="namaKetuaRw" placeholder="Nama lengkap Ketua RW" oninput="simpanNamaPenandatangan(); perbaruiPreviewSurat()">
                 </div>
 
                 <button type="button" class="btn-primary" id="btnTerbitkanTTE" onclick="terbitkanSuratTTE()">
@@ -669,18 +668,34 @@
 
                         <div class="tte-wrapper">
                             <div class="tte-box">
-                                <div id="prevTanggalTempat">Jamaras, 01 Desember 2026</div>
-                                <div style="font-weight:bold; margin-top:2px;" id="prevJabatanTtd">Ketua RT 01</div>
+                                <div>Mengetahui,</div>
+                                <div id="prevJabatanTtdRw" style="margin-top:2px;">Ketua RW 02</div>
+
+                                <div class="tte-qr-frame" id="prevQrFrameRw">
+                                    <img id="prevQrImgRw" src="" alt="QR TTE RW" class="d-none">
+                                    <span id="prevQrPlaceholderRw" style="font-family:Arial,sans-serif; font-size:10px; color:#64748b; padding:12px 6px;">
+                                        Klik "Terbitkan Surat &amp; Buat TTE QR Code"
+                                    </span>
+                                    <div class="tte-kode-kecil d-none" id="prevKodeVerifikasiRw">TTE-RW-...</div>
+                                </div>
+
+                                <div style="font-weight:bold; text-decoration:underline; margin-top:4px;" id="prevNamaPenandatanganRw">( Nama Ketua RW )</div>
+                                <div class="tte-footnote">Dokumen ini telah ditandatangani secara elektronik</div>
+                            </div>
+
+                            <div class="tte-box">
+                                <div id="prevTanggalTempat">Bandung, 01 Desember 2026</div>
+                                <div style="font-weight:bold; margin-top:2px;" id="prevJabatanTtdRt">Ketua RT 05</div>
 
                                 <div class="tte-qr-frame" id="prevQrFrame">
-                                    <img id="prevQrImg" src="" alt="QR TTE" class="d-none">
+                                    <img id="prevQrImg" src="" alt="QR TTE RT" class="d-none">
                                     <span id="prevQrPlaceholder" style="font-family:Arial,sans-serif; font-size:10px; color:#64748b; padding:12px 6px;">
                                         Klik "Terbitkan Surat &amp; Buat TTE QR Code"
                                     </span>
                                     <div class="tte-kode-kecil d-none" id="prevKodeVerifikasi">TTE-RW-...</div>
                                 </div>
 
-                                <div style="font-weight:bold; text-decoration:underline; margin-top:4px;" id="prevNamaPenandatangan">( Nama Penandatangan )</div>
+                                <div style="font-weight:bold; text-decoration:underline; margin-top:4px;" id="prevNamaPenandatanganRt">( Nama Ketua RT )</div>
                                 <div class="tte-footnote">Dokumen ini telah ditandatangani secara elektronik</div>
                             </div>
                         </div>
@@ -888,20 +903,16 @@
         perbaruiPreviewSurat();
     }
 
-    function getKeyNamaPenandatangan() {
-        const peran = document.getElementById('penandatanganPeran').value;
-        const rt = document.getElementById('rtNomorSurat').value;
-        return peran === 'RW' ? 'ttd_nama_ketua_rw' : `ttd_nama_ketua_rt_${rt}`;
-    }
-
     function muatNamaPenandatangan() {
-        const saved = localStorage.getItem(getKeyNamaPenandatangan()) || '';
-        document.getElementById('namaPenandatangan').value = saved;
+        const rt = document.getElementById('rtNomorSurat').value;
+        document.getElementById('namaKetuaRt').value = localStorage.getItem(`ttd_nama_ketua_rt_${rt}`) || '';
+        document.getElementById('namaKetuaRw').value = localStorage.getItem('ttd_nama_ketua_rw') || '';
     }
 
     function simpanNamaPenandatangan() {
-        const val = document.getElementById('namaPenandatangan').value.trim();
-        localStorage.setItem(getKeyNamaPenandatangan(), val);
+        const rt = document.getElementById('rtNomorSurat').value;
+        localStorage.setItem(`ttd_nama_ketua_rt_${rt}`, document.getElementById('namaKetuaRt').value.trim());
+        localStorage.setItem('ttd_nama_ketua_rw', document.getElementById('namaKetuaRw').value.trim());
     }
 
     // ==========================================
@@ -955,9 +966,7 @@
             const rtKode = filterRt.replace('RT_', '');
             if (/^\d{2}$/.test(rtKode)) {
                 document.getElementById('rtNomorSurat').value = rtKode;
-                if (document.getElementById('penandatanganPeran').value === 'RT') {
-                    muatNamaPenandatangan();
-                }
+                muatNamaPenandatangan();
                 isiNomorSuratOtomatis();
             }
         }
@@ -1027,9 +1036,7 @@
 
         if (/^\d{2}$/.test(rtKode)) {
             document.getElementById('rtNomorSurat').value = rtKode;
-            if (document.getElementById('penandatanganPeran').value === 'RT') {
-                muatNamaPenandatangan();
-            }
+            muatNamaPenandatangan();
             isiNomorSuratOtomatis();
         }
         perbaruiPreviewSurat();
@@ -1055,7 +1062,6 @@
         const tglVal = document.getElementById('tanggalSurat').value || new Date().toISOString().split('T')[0];
         const parts = tglVal.split('-');
         const tahun = parts[0] || String(new Date().getFullYear());
-        const peran = document.getElementById('penandatanganPeran').value;
         const rt = document.getElementById('rtNomorSurat').value;
         const rw = (document.getElementById('kopNomorRw').value.trim() || '02').padStart(2, '0');
 
@@ -1087,12 +1093,6 @@
         perbaruiPreviewSurat();
     }
 
-    function onPenandatanganChange() {
-        muatNamaPenandatangan();
-        isiNomorSuratOtomatis();
-        perbaruiPreviewSurat();
-    }
-
     function onRtNomorSuratChange() {
         muatNamaPenandatangan();
         isiNomorSuratOtomatis();
@@ -1108,10 +1108,16 @@
     }
 
     function getJabatanPenandatangan() {
-        const peran = document.getElementById('penandatanganPeran').value;
         const rt = document.getElementById('rtNomorSurat').value;
         const rw = (document.getElementById('kopNomorRw').value.trim() || '02').padStart(2, '0');
-        return peran === 'RW' ? `Ketua RW ${rw}` : `Ketua RT ${rt}`;
+        return `Ketua RT ${rt} / Mengetahui Ketua RW ${rw}`;
+    }
+
+    function getNamaPenandatanganGabungan() {
+        const namaRt = document.getElementById('namaKetuaRt').value.trim();
+        const namaRw = document.getElementById('namaKetuaRw').value.trim();
+        if (namaRt && namaRw) return `${namaRt} / Mengetahui: ${namaRw}`;
+        return namaRt || namaRw || '';
     }
 
     function perbaruiPreviewSurat() {
@@ -1121,7 +1127,6 @@
         const kopTelp = document.getElementById('kopTelp').value.trim() || '........................';
         const kopKota = document.getElementById('kopKota').value.trim() || 'Bandung';
 
-        const peran = document.getElementById('penandatanganPeran').value;
         const rt = document.getElementById('rtNomorSurat').value;
 
         document.getElementById('prevKopBaris1').innerHTML =
@@ -1132,9 +1137,9 @@
 
         document.getElementById('prevNomorSurat').innerText = document.getElementById('nomorSurat').value.trim() || '-';
 
-        const jabatan = getJabatanPenandatangan();
         document.getElementById('prevPembukaSurat').innerText = `Pengurus RT ${rt} RW ${rw} ${kopWilayah}`;
-        document.getElementById('prevJabatanTtd').innerText = jabatan;
+        document.getElementById('prevJabatanTtdRt').innerText = `Ketua RT ${rt}`;
+        document.getElementById('prevJabatanTtdRw').innerText = `Ketua RW ${rw}`;
 
         document.getElementById('prevNamaWarga').innerText = document.getElementById('namaWarga').value.trim() || '-';
         document.getElementById('prevNikWarga').innerText = document.getElementById('nikWarga').value.trim() || '-';
@@ -1152,7 +1157,8 @@
 
         const tglStr = document.getElementById('tanggalSurat').value;
         document.getElementById('prevTanggalTempat').innerText = `${kopKota}, ${formatTanggalIndo(tglStr) || '-'}`;
-        document.getElementById('prevNamaPenandatangan').innerText = document.getElementById('namaPenandatangan').value.trim() || '( Nama Penandatangan )';
+        document.getElementById('prevNamaPenandatanganRt').innerText = document.getElementById('namaKetuaRt').value.trim() || '( Nama Ketua RT )';
+        document.getElementById('prevNamaPenandatanganRw').innerText = document.getElementById('namaKetuaRw').value.trim() || '( Nama Ketua RW )';
     }
 
     // ==========================================
@@ -1160,11 +1166,9 @@
     // ==========================================
     function buatKodeVerifikasiUnik() {
         const tglVal = (document.getElementById('tanggalSurat').value || new Date().toISOString().split('T')[0]).replace(/-/g, '');
-        const peran = document.getElementById('penandatanganPeran').value;
         const rt = document.getElementById('rtNomorSurat').value;
-        const prefix = peran === 'RW' ? 'TTE-RW' : `TTE-RT${rt}`;
         const rand4 = Math.floor(1000 + Math.random() * 9000);
-        return `${prefix}-${tglVal}-${rand4}`;
+        return `TTE-RT${rt}-${tglVal}-${rand4}`;
     }
 
     function generateQrCodePngDataUrl(textPayload) {
@@ -1215,6 +1219,16 @@
         kodeEl.innerText = kodeVerifikasi;
         kodeEl.classList.remove('d-none');
 
+        const imgRw = document.getElementById('prevQrImgRw');
+        const placeholderRw = document.getElementById('prevQrPlaceholderRw');
+        const kodeElRw = document.getElementById('prevKodeVerifikasiRw');
+
+        imgRw.src = qrDataUrl;
+        imgRw.classList.remove('d-none');
+        placeholderRw.classList.add('d-none');
+        kodeElRw.innerText = kodeVerifikasi;
+        kodeElRw.classList.remove('d-none');
+
         document.getElementById('btnBukaVerifikasi').disabled = false;
     }
 
@@ -1223,12 +1237,12 @@
         const nikWarga = document.getElementById('nikWarga').value.trim();
         const nomorSurat = document.getElementById('nomorSurat').value.trim();
         const tanggalSurat = document.getElementById('tanggalSurat').value;
-        const namaPenandatangan = document.getElementById('namaPenandatangan').value.trim();
+        const namaPenandatangan = getNamaPenandatanganGabungan();
 
         if (!namaWarga) { alert("⚠️ Nama warga wajib diisi!"); return; }
         if (!nomorSurat) { alert("⚠️ Nomor surat wajib diisi!"); return; }
         if (!tanggalSurat) { alert("⚠️ Tanggal surat wajib dipilih!"); return; }
-        if (!namaPenandatangan) { alert("⚠️ Nama penandatangan (Ketua RT / Ketua RW) wajib diisi!"); return; }
+        if (!namaPenandatangan) { alert("⚠️ Minimal isi Nama Ketua RT atau Nama Ketua RW!"); return; }
 
         perbaruiPreviewSurat();
 
@@ -1391,12 +1405,17 @@
             document.getElementById('keperluanManual').value = item.jenis_surat || '';
         }
 
-        const isRw = (/RW/i.test(item.jabatan_penandatangan || ''));
-        document.getElementById('penandatanganPeran').value = isRw ? 'RW' : 'RT';
         if (item.rt_scope && item.rt_scope.startsWith('RT_')) {
             document.getElementById('rtNomorSurat').value = item.rt_scope.replace('RT_', '');
         }
-        document.getElementById('namaPenandatangan').value = item.nama_penandatangan || '';
+        const rawNamaTtd = item.nama_penandatangan || '';
+        if (rawNamaTtd.includes(' / Mengetahui: ')) {
+            const [rtPart, rwPart] = rawNamaTtd.split(' / Mengetahui: ');
+            document.getElementById('namaKetuaRt').value = rtPart || '';
+            document.getElementById('namaKetuaRw').value = rwPart || '';
+        } else {
+            document.getElementById('namaKetuaRt').value = rawNamaTtd;
+        }
 
         perbaruiPreviewSurat();
 
@@ -1426,7 +1445,7 @@
             t: document.getElementById('tanggalSurat').value,
             w: document.getElementById('namaWarga').value.trim(),
             r: `RT_${document.getElementById('rtNomorSurat').value}`,
-            p: document.getElementById('namaPenandatangan').value.trim(),
+            p: getNamaPenandatanganGabungan(),
             jb: getJabatanPenandatangan()
         };
         const localUrl = `verifikasi-surat.html?kode=${encodeURIComponent(currentKodeVerifikasi)}&d=${encodeBase64UrlJson(compactOffline)}`;
@@ -1525,8 +1544,10 @@
         const jenis = escapeHtml(document.getElementById('prevJenisSurat').innerText);
         const ket = escapeHtml(document.getElementById('keteranganTambahan').value.trim());
         const tglTempat = escapeHtml(document.getElementById('prevTanggalTempat').innerText);
-        const jabTtd = escapeHtml(document.getElementById('prevJabatanTtd').innerText);
-        const namaTtd = escapeHtml(document.getElementById('prevNamaPenandatangan').innerText);
+        const jabTtdRt = escapeHtml(document.getElementById('prevJabatanTtdRt').innerText);
+        const jabTtdRw = escapeHtml(document.getElementById('prevJabatanTtdRw').innerText);
+        const namaTtdRt = escapeHtml(document.getElementById('prevNamaPenandatanganRt').innerText);
+        const namaTtdRw = escapeHtml(document.getElementById('prevNamaPenandatanganRw').innerText);
         const kode = escapeHtml(currentKodeVerifikasi || 'BELUM-TERBIT');
 
         const qrBase64 = (currentQrDataUrl && currentQrDataUrl.includes(','))
@@ -1534,7 +1555,7 @@
             : '';
 
         const qrHtmlBlock = qrBase64
-            ? `<div style="margin:8px 0 6px 0;"><img src="file:///C:/tte_qr.png" width="96" height="96" alt="QR TTE" /></div>
+            ? `<div style="margin:8px 0 6px 0;"><img src="file:///C:/tte_qr.png" width="92" height="92" alt="QR TTE" /></div>
                <div style="font-family:Arial,sans-serif;font-size:8pt;color:#334155;margin-bottom:4px;">${kode}</div>`
             : `<div style="margin:18px 0;font-size:9pt;color:#64748b;">[QR TTE Belum Diterbitkan]</div>`;
 
@@ -1582,12 +1603,19 @@ table.bio td { padding: 3px 4px; vertical-align: top; font-size: 12pt; }
   <p style="text-align:justify;">Demikian surat pengantar ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
   <table style="width:100%; border-collapse:collapse; margin-top:26px;">
     <tr>
-      <td style="width:52%;"></td>
-      <td style="width:48%; text-align:center;">
-        <div>${tglTempat}</div>
-        <div><b>${jabTtd}</b></div>
+      <td style="width:48%; text-align:center; vertical-align:top;">
+        <div>Mengetahui,</div>
+        <div>${jabTtdRw}</div>
         ${qrHtmlBlock}
-        <div style="font-weight:bold; text-decoration:underline;">${namaTtd}</div>
+        <div style="font-weight:bold; text-decoration:underline;">${namaTtdRw}</div>
+        <div style="font-family:Arial,sans-serif; font-size:8.5pt; font-style:italic; color:#475569; margin-top:3px;">Dokumen ini telah ditandatangani secara elektronik</div>
+      </td>
+      <td style="width:4%;"></td>
+      <td style="width:48%; text-align:center; vertical-align:top;">
+        <div>${tglTempat}</div>
+        <div><b>${jabTtdRt}</b></div>
+        ${qrHtmlBlock}
+        <div style="font-weight:bold; text-decoration:underline;">${namaTtdRt}</div>
         <div style="font-family:Arial,sans-serif; font-size:8.5pt; font-style:italic; color:#475569; margin-top:3px;">Dokumen ini telah ditandatangani secara elektronik</div>
       </td>
     </tr>
@@ -1706,12 +1734,10 @@ table.bio td { padding: 3px 4px; vertical-align: top; font-size: 12pt; }
 
         if (modeSumber === 'rt') {
             document.getElementById('subHeaderInfo').innerText = `Administrasi Surat Wilayah RT ${rtAktif} • RW Jamaras`;
-            document.getElementById('penandatanganPeran').value = 'RT';
             document.getElementById('rtNomorSurat').value = rtAktif;
             document.getElementById('wrapFilterRtRw').classList.add('d-none');
         } else {
             document.getElementById('subHeaderInfo').innerText = 'Administrasi Surat Pusat • RW Jamaras';
-            document.getElementById('penandatanganPeran').value = 'RW';
             document.getElementById('wrapFilterRtRw').classList.remove('d-none');
         }
 
