@@ -1204,7 +1204,19 @@
         });
     }
 
-    function tampilkanQrPadaSurat(qrDataUrl, kodeVerifikasi, verifikasiUrl) {
+    function waitImgLoaded(imgEl, srcUrl) {
+        return new Promise((resolve) => {
+            if (!imgEl) { resolve(); return; }
+            imgEl.onload = () => resolve();
+            imgEl.onerror = () => resolve();
+            imgEl.src = srcUrl;
+            if (imgEl.complete && imgEl.naturalWidth > 0) {
+                resolve();
+            }
+        });
+    }
+
+    async function tampilkanQrPadaSurat(qrDataUrl, kodeVerifikasi, verifikasiUrl) {
         currentQrDataUrl = qrDataUrl;
         currentKodeVerifikasi = kodeVerifikasi;
         currentVerifikasiUrl = verifikasiUrl;
@@ -1213,7 +1225,6 @@
         const placeholder = document.getElementById('prevQrPlaceholder');
         const kodeEl = document.getElementById('prevKodeVerifikasi');
 
-        img.src = qrDataUrl;
         img.classList.remove('d-none');
         placeholder.classList.add('d-none');
         kodeEl.innerText = kodeVerifikasi;
@@ -1223,11 +1234,15 @@
         const placeholderRw = document.getElementById('prevQrPlaceholderRw');
         const kodeElRw = document.getElementById('prevKodeVerifikasiRw');
 
-        imgRw.src = qrDataUrl;
         imgRw.classList.remove('d-none');
         placeholderRw.classList.add('d-none');
         kodeElRw.innerText = kodeVerifikasi;
         kodeElRw.classList.remove('d-none');
+
+        await Promise.all([
+            waitImgLoaded(img, qrDataUrl),
+            waitImgLoaded(imgRw, qrDataUrl)
+        ]);
 
         document.getElementById('btnBukaVerifikasi').disabled = false;
     }
@@ -1271,7 +1286,7 @@
             const verifikasiUrl = `${baseUrl}${sep}kode=${encodeURIComponent(kodeVerifikasi)}&d=${encodeBase64UrlJson(compactOffline)}`;
 
             const qrDataUrl = await generateQrCodePngDataUrl(verifikasiUrl);
-            tampilkanQrPadaSurat(qrDataUrl, kodeVerifikasi, verifikasiUrl);
+            await tampilkanQrPadaSurat(qrDataUrl, kodeVerifikasi, verifikasiUrl);
 
             const record = {
                 kode_verifikasi: kodeVerifikasi,
@@ -1433,7 +1448,7 @@
         const sep = baseUrl.includes('?') ? '&' : '?';
         const verifikasiUrl = item.verifikasi_url || `${baseUrl}${sep}kode=${encodeURIComponent(item.kode_verifikasi)}&d=${encodeBase64UrlJson(compactOffline)}`;
         const qrDataUrl = await generateQrCodePngDataUrl(verifikasiUrl);
-        tampilkanQrPadaSurat(qrDataUrl, item.kode_verifikasi, verifikasiUrl);
+        await tampilkanQrPadaSurat(qrDataUrl, item.kode_verifikasi, verifikasiUrl);
     }
 
     function bukaHalamanVerifikasiAktif() {
@@ -1478,14 +1493,58 @@
         }
 
         try {
+            const qrMeasurements = [];
+            if (currentQrDataUrl) {
+                const liveImgs = [
+                    document.getElementById('prevQrImgRw'),
+                    document.getElementById('prevQrImg')
+                ];
+                await Promise.all(liveImgs.map(el => waitImgLoaded(el, currentQrDataUrl)));
+
+                const paperRect = paper.getBoundingClientRect();
+                liveImgs.forEach(el => {
+                    if (!el || el.classList.contains('d-none')) return;
+                    const r = el.getBoundingClientRect();
+                    if (paperRect.width > 0 && paperRect.height > 0 && r.width > 0 && r.height > 0) {
+                        qrMeasurements.push({
+                            relX: (r.left - paperRect.left) / paperRect.width,
+                            relY: (r.top - paperRect.top) / paperRect.height,
+                            relW: r.width / paperRect.width,
+                            relH: r.height / paperRect.height
+                        });
+                    }
+                });
+            }
+
             const canvas = await html2canvas(paper, {
                 scale: 2,
                 backgroundColor: '#ffffff',
-                useCORS: true,
-                scrollX: 0,
-                scrollY: 0,
+                useCORS: false,
                 width: 794,
-                windowWidth: 1024
+                height: paper.scrollHeight,
+                onclone: (clonedDoc) => {
+                    const clonedPaper = clonedDoc.getElementById('a4LetterPaper');
+                    if (!clonedPaper) return;
+                    if (clonedPaper.parentElement) {
+                        clonedPaper.parentElement.style.overflow = 'visible';
+                        clonedPaper.parentElement.style.width = '840px';
+                        clonedPaper.parentElement.scrollLeft = 0;
+                    }
+                    clonedPaper.style.boxShadow = 'none';
+
+                    if (currentQrDataUrl) {
+                        ['prevQrImgRw', 'prevQrImg'].forEach(id => {
+                            const cImg = clonedPaper.querySelector(`#${id}`);
+                            if (cImg) {
+                                cImg.classList.remove('d-none');
+                                cImg.src = currentQrDataUrl;
+                                cImg.style.width = '104px';
+                                cImg.style.height = '104px';
+                                cImg.style.display = 'block';
+                            }
+                        });
+                    }
+                }
             });
 
             const { jsPDF } = window.jspdf;
@@ -1502,6 +1561,19 @@
             }
             const offsetX = (pageW - renderW) / 2;
             pdf.addImage(imgData, 'PNG', offsetX, 0, renderW, renderH, undefined, 'FAST');
+
+            if (currentQrDataUrl && qrMeasurements.length > 0) {
+                qrMeasurements.forEach(m => {
+                    pdf.addImage(
+                        currentQrDataUrl,
+                        'PNG',
+                        offsetX + m.relX * renderW,
+                        m.relY * renderH,
+                        m.relW * renderW,
+                        m.relH * renderH
+                    );
+                });
+            }
 
             const fileName = buatNamaFileSurat('pdf');
 
