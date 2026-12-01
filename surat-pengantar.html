@@ -519,7 +519,7 @@
                     </div>
                     <div class="form-group">
                         <label for="tanggalSurat">Tanggal Surat</label>
-                        <input type="date" id="tanggalSurat" onchange="perbaruiPreviewSurat()">
+                        <input type="date" id="tanggalSurat" onchange="onTanggalSuratChange()">
                     </div>
                 </div>
 
@@ -950,6 +950,17 @@
             opt.textContent = `${w.nama_lengkap || '-'} (${rtLabel} • ${w.nik || 'Tanpa NIK'})`;
             select.appendChild(opt);
         });
+
+        if (modeSumber === 'rw' && filterRt.startsWith('RT_')) {
+            const rtKode = filterRt.replace('RT_', '');
+            if (/^\d{2}$/.test(rtKode)) {
+                document.getElementById('rtNomorSurat').value = rtKode;
+                if (document.getElementById('penandatanganPeran').value === 'RT') {
+                    muatNamaPenandatangan();
+                }
+                isiNomorSuratOtomatis();
+            }
+        }
     }
 
     function filterDaftarWarga() {
@@ -1018,8 +1029,8 @@
             document.getElementById('rtNomorSurat').value = rtKode;
             if (document.getElementById('penandatanganPeran').value === 'RT') {
                 muatNamaPenandatangan();
-                isiNomorSuratOtomatis();
             }
+            isiNomorSuratOtomatis();
         }
         perbaruiPreviewSurat();
     }
@@ -1055,9 +1066,18 @@
         } catch (_) {}
 
         const seqStr = String(urutan).padStart(3, '0');
-        document.getElementById('nomorSurat').value = peran === 'RW'
-            ? `${seqStr}/RW ${rw}/${tahun}`
-            : `${seqStr}/RT ${rt}/RW ${rw}/${tahun}`;
+        document.getElementById('nomorSurat').value = `${seqStr} / RT ${rt} / RW ${rw} / ${tahun}`;
+        perbaruiPreviewSurat();
+    }
+
+    function onTanggalSuratChange() {
+        const nomorEl = document.getElementById('nomorSurat');
+        const val = nomorEl.value.trim();
+        const tglVal = document.getElementById('tanggalSurat').value;
+        const tahun = tglVal ? tglVal.split('-')[0] : String(new Date().getFullYear());
+        if (/^\d{3}\s*\/\s*RT\s+\d{2}\s*\/\s*RW\s+\d+\s*\/\s*\d{4}$/i.test(val)) {
+            nomorEl.value = val.replace(/\d{4}$/, tahun);
+        }
         perbaruiPreviewSurat();
     }
 
@@ -1068,8 +1088,6 @@
     }
 
     function onPenandatanganChange() {
-        const peran = document.getElementById('penandatanganPeran').value;
-        document.getElementById('wrapPilihRtTtd').classList.toggle('d-none', peran === 'RW');
         muatNamaPenandatangan();
         isiNomorSuratOtomatis();
         perbaruiPreviewSurat();
@@ -1106,9 +1124,8 @@
         const peran = document.getElementById('penandatanganPeran').value;
         const rt = document.getElementById('rtNomorSurat').value;
 
-        document.getElementById('prevKopBaris1').innerHTML = peran === 'RW'
-            ? `RUKUN WARGA : ${escapeHtml(rw)} &nbsp;&nbsp; (RW JAMARAS)`
-            : `RUKUN TETANGGA : ${escapeHtml(rt)} &nbsp;&nbsp;&nbsp; RUKUN WARGA : ${escapeHtml(rw)}`;
+        document.getElementById('prevKopBaris1').innerHTML =
+            `RUKUN TETANGGA : ${escapeHtml(rt)} &nbsp;&nbsp;&nbsp; RUKUN WARGA : ${escapeHtml(rw)}`;
         document.getElementById('prevKopBaris2').innerText = kopWilayah.toUpperCase();
         document.getElementById('prevKopSekretariat').innerText = `Sekretariat : ${kopAlamat}`;
         document.getElementById('prevKopTelp').innerText = `Telp. ${kopTelp}`;
@@ -1116,9 +1133,7 @@
         document.getElementById('prevNomorSurat').innerText = document.getElementById('nomorSurat').value.trim() || '-';
 
         const jabatan = getJabatanPenandatangan();
-        document.getElementById('prevPembukaSurat').innerText = peran === 'RW'
-            ? `Pengurus RW ${rw} ${kopWilayah}`
-            : `Pengurus RT ${rt} RW ${rw} ${kopWilayah}`;
+        document.getElementById('prevPembukaSurat').innerText = `Pengurus RT ${rt} RW ${rw} ${kopWilayah}`;
         document.getElementById('prevJabatanTtd').innerText = jabatan;
 
         document.getElementById('prevNamaWarga').innerText = document.getElementById('namaWarga').value.trim() || '-';
@@ -1225,9 +1240,7 @@
             const kodeVerifikasi = buatKodeVerifikasiUnik();
             const jenisSurat = getJenisSuratFinal();
             const jabatanPenandatangan = getJabatanPenandatangan();
-            const rtScope = document.getElementById('penandatanganPeran').value === 'RW'
-                ? 'RW_PUSAT'
-                : `RT_${document.getElementById('rtNomorSurat').value}`;
+            const rtScope = `RT_${document.getElementById('rtNomorSurat').value}`;
 
             const compactOffline = {
                 k: kodeVerifikasi,
@@ -1378,10 +1391,9 @@
             document.getElementById('keperluanManual').value = item.jenis_surat || '';
         }
 
-        const isRw = (item.rt_scope === 'RW_PUSAT' || /RW/i.test(item.jabatan_penandatangan || ''));
+        const isRw = (/RW/i.test(item.jabatan_penandatangan || ''));
         document.getElementById('penandatanganPeran').value = isRw ? 'RW' : 'RT';
-        document.getElementById('wrapPilihRtTtd').classList.toggle('d-none', isRw);
-        if (!isRw && item.rt_scope) {
+        if (item.rt_scope && item.rt_scope.startsWith('RT_')) {
             document.getElementById('rtNomorSurat').value = item.rt_scope.replace('RT_', '');
         }
         document.getElementById('namaPenandatangan').value = item.nama_penandatangan || '';
@@ -1413,7 +1425,7 @@
             j: getJenisSuratFinal(),
             t: document.getElementById('tanggalSurat').value,
             w: document.getElementById('namaWarga').value.trim(),
-            r: document.getElementById('penandatanganPeran').value === 'RW' ? 'RW_PUSAT' : `RT_${document.getElementById('rtNomorSurat').value}`,
+            r: `RT_${document.getElementById('rtNomorSurat').value}`,
             p: document.getElementById('namaPenandatangan').value.trim(),
             jb: getJabatanPenandatangan()
         };
@@ -1700,7 +1712,6 @@ table.bio td { padding: 3px 4px; vertical-align: top; font-size: 12pt; }
         } else {
             document.getElementById('subHeaderInfo').innerText = 'Administrasi Surat Pusat • RW Jamaras';
             document.getElementById('penandatanganPeran').value = 'RW';
-            document.getElementById('wrapPilihRtTtd').classList.add('d-none');
             document.getElementById('wrapFilterRtRw').classList.remove('d-none');
         }
 
