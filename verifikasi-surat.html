@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verifikasi TTE Surat | RW Jamaras</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #16a34a;
+            --green-bg: #dcfce7;
+            --amber: #d97706;
+            --amber-bg: #fef3c7;
+            --red: #dc2626;
+            --red-bg: #fee2e2;
+            --blue: #2563eb;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px 14px 40px 14px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .wrap { width: 100%; max-width: 520px; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px 20px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+        .brand {
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+        }
+        .brand h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.4px; }
+        .brand p { margin: 4px 0 0 0; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+        .status-banner {
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 18px;
+            font-weight: 700;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .status-valid { background: var(--green-bg); color: #166534; border: 1px solid #86efac; }
+        .status-offline { background: var(--amber-bg); color: #92400e; border: 1px solid #fcd34d; }
+        .status-invalid { background: var(--red-bg); color: #991b1b; border: 1px solid #fca5a5; }
+        .status-loading { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .detail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .detail-table tr { border-bottom: 1px dashed var(--border); }
+        .detail-table tr:last-child { border-bottom: none; }
+        .detail-table td { padding: 10px 4px; vertical-align: top; }
+        .detail-label { width: 42%; color: var(--muted); font-size: 12px; font-weight: 600; }
+        .detail-val { font-weight: 700; color: var(--text); word-break: break-word; }
+        .manual-box { margin-top: 16px; display: flex; gap: 8px; }
+        .manual-box input {
+            flex: 1;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+        }
+        .manual-box button {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 16px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .footnote {
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 11px;
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.5;
+        }
+        .d-none { display: none !important; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="card">
+        <div class="brand">
+            <h1>VERIFIKASI TANDA TANGAN ELEKTRONIK</h1>
+            <p>Sekretariat RW Jamaras</p>
+        </div>
+
+        <div id="statusBanner" class="status-banner status-loading">
+            ⏳ Memeriksa keaslian dokumen...
+        </div>
+
+        <table id="detailTable" class="detail-table d-none">
+            <tr><td class="detail-label">Kode Verifikasi</td><td class="detail-val" id="vKode">-</td></tr>
+            <tr><td class="detail-label">Status Keaslian</td><td class="detail-val" id="vStatus">-</td></tr>
+            <tr><td class="detail-label">Nomor Surat</td><td class="detail-val" id="vNomor">-</td></tr>
+            <tr><td class="detail-label">Jenis Surat</td><td class="detail-val" id="vJenis">-</td></tr>
+            <tr><td class="detail-label">Nama Warga</td><td class="detail-val" id="vNama">-</td></tr>
+            <tr><td class="detail-label">Wilayah</td><td class="detail-val" id="vWilayah">-</td></tr>
+            <tr><td class="detail-label">Tanggal Sah</td><td class="detail-val" id="vTanggal">-</td></tr>
+            <tr><td class="detail-label">Penandatangan</td><td class="detail-val" id="vPenandatangan">-</td></tr>
+        </table>
+
+        <div class="manual-box">
+            <input type="text" id="inputKodeManual" placeholder="Masukkan kode (mis. TTE-RW-...)">
+            <button type="button" onclick="cekKodeManual()">Cek Kode</button>
+        </div>
+
+        <div class="footnote">
+            Dokumen yang sah memiliki kode verifikasi TTE yang cocok antara QR Code pada surat fisik/digital dan arsip Sekretariat RW Jamaras.
+        </div>
+    </div>
+</div>
+
+<script>
+    const SB_URL = "https://nuxybltpoldavntkrabh.supabase.co";
+    const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51eHlibHRwb2xkYXZudGtyYWJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3NjA1MTEsImV4cCI6MjA5MjMzNjUxMX0.vVD4cxYt9AWA4XcLrSnA7Pat6K5Mt3mQ61Qct6j_uUg";
+    const _sb = (typeof supabase !== 'undefined') ? supabase.createClient(SB_URL, SB_KEY) : null;
+
+    function formatTanggalIndonesia(tglStr) {
+        if (!tglStr) return '-';
+        const d = new Date(tglStr + (tglStr.length === 10 ? 'T00:00:00' : ''));
+        if (isNaN(d.getTime())) return tglStr;
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function decodeBase64UrlJson(encoded) {
+        if (!encoded) return null;
+        try {
+            let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4) b64 += '=';
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const jsonStr = new TextDecoder().decode(bytes);
+            return JSON.parse(jsonStr);
+        } catch (err) {
+            console.warn("Gagal decode payload offline:", err);
+            return null;
+        }
+    }
+
+    function cariArsipLokal(kode) {
+        try {
+            const list = JSON.parse(localStorage.getItem('riwayat_surat_tte_jamaras') || '[]');
+            return list.find(item => item.kode_verifikasi === kode) || null;
+        } catch (_) {
+            return null;
+        }
+    }
+
+    function tampilkanHasil(info, mode) {
+        const banner = document.getElementById('statusBanner');
+        const table = document.getElementById('detailTable');
+
+        if (!info) {
+            banner.className = 'status-banner status-invalid';
+            banner.innerHTML = '❌ DOKUMEN TIDAK DITEMUKAN<br><span style="font-weight:500;font-size:12px;">Kode verifikasi tidak terdaftar atau parameter QR tidak valid.</span>';
+            table.classList.add('d-none');
+            return;
+        }
+
+        const statusRaw = String(info.status || 'sah').toLowerCase();
+        if (statusRaw === 'dicabut' || statusRaw === 'batal') {
+            banner.className = 'status-banner status-invalid';
+            banner.innerHTML = '❌ DOKUMEN TELAH DICABUT / TIDAK BERLAKU';
+            document.getElementById('vStatus').innerText = 'DICABUT / TIDAK SAH';
+        } else if (mode === 'online') {
+            banner.className = 'status-banner status-valid';
+            banner.innerHTML = '✅ DOKUMEN ASLI &amp; TERVERIFIKASI<br><span style="font-weight:500;font-size:12px;">Terdaftar resmi pada database Sekretariat RW Jamaras.</span>';
+            document.getElementById('vStatus').innerText = 'SAH / ASLI (Terverifikasi Server)';
+        } else {
+            banner.className = 'status-banner status-offline';
+            banner.innerHTML = '⚠️ TERVERIFIKASI OFFLINE (DATA TERTANAM QR)<br><span style="font-weight:500;font-size:12px;">Koneksi server/database tidak tersedia; menampilkan data asli yang tertanam pada QR Code.</span>';
+            document.getElementById('vStatus').innerText = 'SAH (Mode Offline / Fallback QR)';
+        }
+
+        document.getElementById('vKode').innerText = info.kode_verifikasi || '-';
+        document.getElementById('vNomor').innerText = info.nomor_surat || '-';
+        document.getElementById('vJenis').innerText = info.jenis_surat || '-';
+        document.getElementById('vNama').innerText = info.nama_warga || '-';
+        document.getElementById('vWilayah').innerText = (info.rt_scope || 'RW JAMARAS').replace('_', ' ');
+        document.getElementById('vTanggal').innerText = formatTanggalIndonesia(info.tanggal_surat);
+
+        const jabatan = info.jabatan_penandatangan || '';
+        const namaTtd = info.nama_penandatangan || '-';
+        document.getElementById('vPenandatangan').innerText = jabatan ? `${namaTtd} (${jabatan})` : namaTtd;
+
+        table.classList.remove('d-none');
+    }
+
+    async function verifikasi(kode, fallbackPayload) {
+        const banner = document.getElementById('statusBanner');
+        banner.className = 'status-banner status-loading';
+        banner.innerText = '⏳ Memeriksa keaslian dokumen...';
+
+        if (!kode && !fallbackPayload) {
+            banner.className = 'status-banner status-offline';
+            banner.innerHTML = '🔍 Silakan scan QR Code pada surat atau masukkan Kode Verifikasi di bawah.';
+            document.getElementById('detailTable').classList.add('d-none');
+            return;
+        }
+
+        if (kode && _sb && navigator.onLine !== false) {
+            try {
+                const { data, error } = await _sb
+                    .from('surat_pengantar')
+                    .select('kode_verifikasi, nomor_surat, jenis_surat, tanggal_surat, rt_scope, nama_warga, jabatan_penandatangan, nama_penandatangan, status')
+                    .eq('kode_verifikasi', kode)
+                    .maybeSingle();
+
+                if (!error && data) {
+                    tampilkanHasil(data, 'online');
+                    return;
+                }
+            } catch (err) {
+                console.warn("Verifikasi online gagal, mencoba fallback:", err);
+            }
+        }
+
+        const localMatch = kode ? cariArsipLokal(kode) : null;
+        if (localMatch) {
+            tampilkanHasil(localMatch, 'offline');
+            return;
+        }
+
+        if (fallbackPayload) {
+            tampilkanHasil({
+                kode_verifikasi: fallbackPayload.k || kode,
+                nomor_surat: fallbackPayload.n,
+                jenis_surat: fallbackPayload.j,
+                tanggal_surat: fallbackPayload.t,
+                nama_warga: fallbackPayload.w,
+                rt_scope: fallbackPayload.r,
+                nama_penandatangan: fallbackPayload.p,
+                jabatan_penandatangan: fallbackPayload.jb,
+                status: 'sah'
+            }, 'offline');
+            return;
+        }
+
+        tampilkanHasil(null, 'online');
+    }
+
+    function cekKodeManual() {
+        const kode = document.getElementById('inputKodeManual').value.trim();
+        if (!kode) return;
+        verifikasi(kode, null);
+    }
+
+    window.onload = function() {
+        const params = new URLSearchParams(window.location.search);
+        const kode = params.get('kode') || '';
+        const dRaw = params.get('d') || '';
+        const fallback = decodeBase64UrlJson(dRaw);
+        if (kode) document.getElementById('inputKodeManual').value = kode;
+        verifikasi(kode, fallback);
+    };
+</script>
+</body>
+</html>

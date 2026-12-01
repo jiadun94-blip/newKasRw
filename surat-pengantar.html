@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Surat Pengantar TTE | RW Jamaras</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #f4f6f9;
+            --card-dark: #ffffff;
+            --card-hover: #eaeef2;
+            --accent: #5c832f;
+            --accent-glow: rgba(92, 131, 47, 0.14);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --danger: #dc2626;
+            --danger-glow: rgba(220, 38, 38, 0.12);
+            --border-color: #dcdde1;
+            --blue: #2563eb;
+            --teal: #0d9488;
+            --input-bg: #f8fafc;
+        }
+        body.dark-theme {
+            --bg-dark: #191410;
+            --card-dark: #241d17;
+            --card-hover: #2f2720;
+            --accent: #8eaf49;
+            --accent-glow: rgba(142, 175, 73, 0.15);
+            --text-main: #f3efe6;
+            --text-muted: #aba296;
+            --danger: #e74c3c;
+            --danger-glow: rgba(231, 76, 60, 0.15);
+            --border-color: #382e26;
+            --blue: #3498db;
+            --teal: #1abc9c;
+            --input-bg: #1e1813;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 14px 14px 50px 14px;
+            transition: background 0.25s, color 0.25s;
+        }
+        .container { max-width: 980px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: var(--card-dark);
+            border: 1px solid var(--border-color);
+            padding: 14px 18px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+        }
+        header h1 { margin: 0; font-size: 17px; font-weight: 800; }
+        header p { margin: 3px 0 0 0; font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+        .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+        .btn-ui {
+            background: var(--card-hover);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .btn-ui:hover { border-color: var(--blue); }
+        .btn-primary {
+            width: 100%;
+            padding: 13px 16px;
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 0.4px;
+        }
+        .btn-primary:hover { opacity: 0.92; }
+
+        .grid-main { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 920px) {
+            .grid-main { grid-template-columns: 410px 1fr; align-items: start; }
+        }
+
+        .card {
+            background: var(--card-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+        .card-title {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--blue);
+            margin: 0 0 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 480px) { .form-row { grid-template-columns: 1fr 1fr; } }
+        .form-group { margin-bottom: 12px; position: relative; }
+        label {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 13px;
+        }
+        textarea { resize: vertical; min-height: 62px; }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--blue);
+        }
+
+        .warga-dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card-dark);
+            border: 1px solid var(--blue);
+            border-radius: 10px;
+            max-height: 210px;
+            overflow-y: auto;
+            z-index: 50;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+            margin-top: 4px;
+        }
+        .warga-option {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .warga-option:last-child { border-bottom: none; }
+        .warga-option:hover { background: var(--card-hover); }
+        .warga-option small { display: block; color: var(--text-muted); font-size: 10.5px; margin-top: 2px; }
+
+        .export-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .btn-export {
+            padding: 11px 10px;
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+        .btn-pdf { background: #dc2626; }
+        .btn-pdf-share { background: #ea580c; }
+        .btn-doc { background: #2563eb; }
+        .btn-doc-share { background: #0d9488; }
+
+        .notice-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 11.5px;
+            font-weight: 600;
+            line-height: 1.45;
+            background: var(--accent-glow);
+            border: 1px solid var(--accent);
+            color: var(--text-main);
+        }
+        .notice-warn {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: #f59e0b;
+        }
+
+        /* A4 Paper Preview */
+        .preview-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .preview-scroll {
+            width: 100%;
+            overflow-x: auto;
+            background: rgba(100, 116, 139, 0.12);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .a4-paper {
+            width: 794px;
+            min-height: 1123px;
+            margin: 0 auto;
+            background: #ffffff;
+            color: #111111;
+            padding: 52px 62px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 14.5px;
+            line-height: 1.55;
+            position: relative;
+        }
+        .kop-surat {
+            text-align: center;
+            border-bottom: 4px double #111111;
+            padding-bottom: 10px;
+            margin-bottom: 18px;
+        }
+        .kop-judul-1 { font-size: 16px; font-weight: bold; letter-spacing: 0.6px; text-transform: uppercase; }
+        .kop-judul-2 { font-size: 20px; font-weight: bold; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 2px; }
+        .kop-sub { font-size: 12.5px; margin-top: 3px; color: #222; }
+        .surat-title {
+            text-align: center;
+            margin: 16px 0 18px 0;
+        }
+        .surat-title h2 {
+            margin: 0;
+            font-size: 17px;
+            text-decoration: underline;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+        .surat-title .nomor { font-size: 13.5px; margin-top: 3px; }
+        .bio-table { width: 100%; border-collapse: collapse; margin: 12px 0 14px 16px; font-size: 14.5px; }
+        .bio-table td { padding: 4px 4px; vertical-align: top; }
+        .bio-label { width: 195px; }
+        .bio-colon { width: 18px; text-align: center; }
+
+        .tte-wrapper {
+            margin-top: 34px;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .tte-box {
+            width: 310px;
+            text-align: center;
+        }
+        .tte-qr-frame {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px auto 8px auto;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #ffffff;
+            min-width: 118px;
+            min-height: 118px;
+        }
+        .tte-qr-frame img {
+            width: 104px;
+            height: 104px;
+            display: block;
+        }
+        .tte-kode-kecil {
+            font-family: Arial, sans-serif;
+            font-size: 9px;
+            color: #334155;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+        .tte-footnote {
+            font-family: Arial, sans-serif;
+            font-size: 9.5px;
+            color: #475569;
+            font-style: italic;
+            margin-top: 4px;
+            line-height: 1.35;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .badge-sah {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            background: var(--accent-glow);
+            color: var(--accent);
+        }
+        .badge-cabut {
+            display: inline-block;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            background: var(--danger-glow);
+            color: var(--danger);
+        }
+        .d-none { display: none !important; }
+        #qrHiddenGenerator { position: absolute; left: -9999px; top: -9999px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <h1>SURAT PENGANTAR RT/RW (TTE QR)</h1>
+            <p id="subHeaderInfo">Administrasi Kependudukan Digital • RW Jamaras</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn-ui" onclick="kembaliKeDashboard()">⬅ Kembali</button>
+            <button type="button" class="btn-ui" id="btnTema" onclick="toggleTema()">🌓 Tema</button>
+        </div>
+    </header>
+
+    <div class="grid-main">
+        <!-- KOLOM FORM INPUT -->
+        <div>
+            <div class="card">
+                <div class="card-title">
+                    <span>1. Cari / Pilih Data Warga</span>
+                    <span id="jumlahWargaBadge" style="font-size:10px; color:var(--text-muted);">Memuat...</span>
+                </div>
+
+                <div class="form-group d-none" id="wrapFilterRtRw">
+                    <label for="filterRtSumber">Filter Wilayah RT</label>
+                    <select id="filterRtSumber" onchange="muatUlangPilihanWarga()">
+                        <option value="Semua">Semua RT (RW Jamaras)</option>
+                        <option value="RT_01">RT 01</option>
+                        <option value="RT_02">RT 02</option>
+                        <option value="RT_03">RT 03</option>
+                        <option value="RT_04">RT 04</option>
+                        <option value="RT_05">RT 05</option>
+                        <option value="RT_06">RT 06</option>
+                        <option value="RT_07">RT 07</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cariWargaInput">Cari Nama atau NIK Warga</label>
+                    <input type="text" id="cariWargaInput" placeholder="Ketik nama / NIK warga..." autocomplete="off" oninput="filterDaftarWarga()" onfocus="filterDaftarWarga()">
+                    <div id="wargaDropdownList" class="warga-dropdown-list d-none"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="dropdownWarga">Atau Pilih dari Daftar Warga</label>
+                    <select id="dropdownWarga" onchange="pilihWargaDariDropdown(this.value)">
+                        <option value="">-- Pilih Nama Warga --</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="namaWarga">Nama Lengkap</label>
+                        <input type="text" id="namaWarga" placeholder="Nama lengkap warga" oninput="perbaruiPreviewSurat()">
+                    </div>
+                    <div class="form-group">
+                        <label for="nikWarga">NIK (16 Digit)</label>
+                        <input type="text" id="nikWarga" maxlength="16" inputmode="numeric" placeholder="320xxxxxxxxxxxxx" oninput="this.value=this.value.replace(/\D/g,''); perbaruiPreviewSurat()">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ttlWarga">Tempat, Tanggal Lahir</label>
+                        <input type="text" id="ttlWarga" placeholder="Contoh: Bandung, 15 Mei 1990" oninput="perbaruiPreviewSurat()">
+                    </div>
+                    <div class="form-group">
+                        <label for="jkWarga">Jenis Kelamin</label>
+                        <select id="jkWarga" onchange="perbaruiPreviewSurat()">
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="agamaWarga">Agama</label>
+                        <select id="agamaWarga" onchange="perbaruiPreviewSurat()">
+                            <option value="Islam">Islam</option>
+                            <option value="Kristen">Kristen</option>
+                            <option value="Katolik">Katolik</option>
+                            <option value="Hindu">Hindu</option>
+                            <option value="Buddha">Buddha</option>
+                            <option value="Konghucu">Konghucu</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="pekerjaanWarga">Pekerjaan</label>
+                        <input type="text" id="pekerjaanWarga" list="daftarPekerjaan" placeholder="Misal: Wiraswasta" oninput="perbaruiPreviewSurat()">
+                        <datalist id="daftarPekerjaan">
+                            <option value="Wiraswasta">
+                            <option value="Karyawan Swasta">
+                            <option value="Mengurus Rumah Tangga">
+                            <option value="Pelajar / Mahasiswa">
+                            <option value="PNS / ASN">
+                            <option value="Buruh Harian Lepas">
+                            <option value="Pedagang">
+                            <option value="Pensiunan">
+                            <option value="Belum / Tidak Bekerja">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="alamatWarga">Alamat Lengkap</label>
+                    <textarea id="alamatWarga" placeholder="Alamat domisili warga" oninput="perbaruiPreviewSurat()"></textarea>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>2. Detail Surat &amp; Penandatangan</span>
+                    <button type="button" class="btn-ui" style="padding:4px 8px; font-size:10px;" onclick="togglePengaturanKop()">⚙️ Kop &amp; URL</button>
+                </div>
+
+                <!-- Pengaturan Kop Surat & URL Verifikasi -->
+                <div id="boxPengaturanKop" class="d-none" style="padding:12px; border:1px dashed var(--border-color); border-radius:12px; margin-bottom:14px; background:var(--input-bg);">
+                    <div class="form-group">
+                        <label for="kopJudulRw">Nama Wilayah RW (Kop Surat)</label>
+                        <input type="text" id="kopJudulRw" value="RUKUN WARGA JAMARAS" oninput="simpanPengaturanKop()">
+                    </div>
+                    <div class="form-group">
+                        <label for="kopWilayah">Kelurahan / Kecamatan / Kota</label>
+                        <input type="text" id="kopWilayah" placeholder="Misal: Kel. Jatiendah Kec. Cilengkrang Kab. Bandung" oninput="simpanPengaturanKop()">
+                    </div>
+                    <div class="form-group">
+                        <label for="kopAlamat">Alamat Sekretariat</label>
+                        <input type="text" id="kopAlamat" value="Sekretariat RW Jamaras" oninput="simpanPengaturanKop()">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label for="urlVerifikasiBase">URL Publik Halaman Verifikasi (untuk QR Code)</label>
+                        <input type="text" id="urlVerifikasiBase" placeholder="https://domain-anda.vercel.app/verifikasi-surat.html" oninput="simpanPengaturanKop()">
+                        <small style="display:block; margin-top:4px; font-size:10px; color:var(--text-muted);">*Jika dibuat dari APK Android, isi URL web/Vercel agar QR bisa dibuka di browser HP lain. Data offline tetap tertanam di QR.</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="nomorSurat">Nomor Surat (Otomatis / Bisa Diedit)</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="text" id="nomorSurat" oninput="perbaruiPreviewSurat()">
+                        <button type="button" class="btn-ui" style="white-space:nowrap;" onclick="isiNomorSuratOtomatis()">🔄 Auto</button>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="jenisSurat">Jenis / Keperluan Surat</label>
+                        <select id="jenisSurat" onchange="onJenisSuratChange()">
+                            <option value="Pengantar Pembuatan KTP / KK">Pengantar Pembuatan KTP / KK</option>
+                            <option value="Pengantar Pembuatan SKCK">Pengantar Pembuatan SKCK</option>
+                            <option value="Surat Keterangan Domisili">Surat Keterangan Domisili</option>
+                            <option value="Surat Keterangan Tidak Mampu (SKTM)">Surat Keterangan Tidak Mampu (SKTM)</option>
+                            <option value="MANUAL">Ketik Manual / Keperluan Lainnya...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tanggalSurat">Tanggal Surat</label>
+                        <input type="date" id="tanggalSurat" onchange="perbaruiPreviewSurat()">
+                    </div>
+                </div>
+
+                <div class="form-group d-none" id="wrapKeperluanManual">
+                    <label for="keperluanManual">Keperluan Surat (Manual)</label>
+                    <input type="text" id="keperluanManual" placeholder="Contoh: Pengantar Izin Keramaian / Nikah" oninput="perbaruiPreviewSurat()">
+                </div>
+
+                <div class="form-group">
+                    <label for="keteranganTambahan">Keterangan Tambahan (Opsional)</label>
+                    <input type="text" id="keteranganTambahan" placeholder="Misal: Untuk persyaratan melamar pekerjaan" oninput="perbaruiPreviewSurat()">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="penandatanganPeran">Penandatangan</label>
+                        <select id="penandatanganPeran" onchange="onPenandatanganChange()">
+                            <option value="RT">Ketua RT</option>
+                            <option value="RW">Ketua RW</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="wrapPilihRtTtd">
+                        <label for="rtNomorSurat">Wilayah RT</label>
+                        <select id="rtNomorSurat" onchange="onRtNomorSuratChange()">
+                            <option value="01">RT 01</option>
+                            <option value="02">RT 02</option>
+                            <option value="03">RT 03</option>
+                            <option value="04">RT 04</option>
+                            <option value="05">RT 05</option>
+                            <option value="06">RT 06</option>
+                            <option value="07">RT 07</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="namaPenandatangan">Nama Penandatangan (Pejabat RT/RW)</label>
+                    <input type="text" id="namaPenandatangan" placeholder="Nama lengkap Ketua RT / Ketua RW" oninput="simpanNamaPenandatangan(); perbaruiPreviewSurat()">
+                </div>
+
+                <button type="button" class="btn-primary" id="btnTerbitkanTTE" onclick="terbitkanSuratTTE()">
+                    🔐 Terbitkan Surat &amp; Buat TTE QR Code
+                </button>
+
+                <div id="statusTerbitBox" class="notice-box d-none"></div>
+
+                <div class="export-grid">
+                    <button type="button" class="btn-export btn-pdf" onclick="eksporPdfSurat('download')">📄 Download PDF (A4)</button>
+                    <button type="button" class="btn-export btn-pdf-share" onclick="eksporPdfSurat('share')">📲 Bagikan PDF</button>
+                    <button type="button" class="btn-export btn-doc" onclick="eksporWordSurat('download')">📝 Download Word</button>
+                    <button type="button" class="btn-export btn-doc-share" onclick="eksporWordSurat('share')">📲 Bagikan Word</button>
+                </div>
+            </div>
+
+            <!-- RIWAYAT SURAT -->
+            <div class="card">
+                <div class="card-title">
+                    <span>3. Riwayat Surat &amp; Log TTE</span>
+                    <button type="button" class="btn-ui" style="padding:4px 8px; font-size:10px;" onclick="muatRiwayatSurat()">↻ Muat Ulang</button>
+                </div>
+                <div id="listRiwayatSurat" style="max-height:280px; overflow-y:auto;">
+                    <div style="font-size:12px; color:var(--text-muted); text-align:center; padding:14px 0;">Belum ada riwayat surat.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KOLOM PREVIEW KERTAS A4 -->
+        <div>
+            <div class="card" style="padding:14px;">
+                <div class="preview-toolbar">
+                    <div class="card-title" style="margin:0;">📄 Preview Resmi Kertas A4 (210 × 297 mm)</div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn-ui" id="btnBukaVerifikasi" onclick="bukaHalamanVerifikasiAktif()" disabled>🔍 Uji Link Verifikasi</button>
+                    </div>
+                </div>
+
+                <div class="preview-scroll">
+                    <div id="a4LetterPaper" class="a4-paper">
+                        <div class="kop-surat">
+                            <div class="kop-judul-1" id="prevKopBaris1">PEMERINTAH WILAYAH RT 01 / RW JAMARAS</div>
+                            <div class="kop-judul-2" id="prevKopBaris2">RUKUN WARGA JAMARAS</div>
+                            <div class="kop-sub" id="prevKopBaris3">Sekretariat RW Jamaras</div>
+                        </div>
+
+                        <div class="surat-title">
+                            <h2>SURAT PENGANTAR</h2>
+                            <div class="nomor">Nomor : <span id="prevNomorSurat">001/SP-RT01/RW-JAMARAS/XII/2026</span></div>
+                        </div>
+
+                        <p style="text-align:justify; margin:0 0 10px 0;">
+                            Yang bertanda tangan di bawah ini, <span id="prevJabatanPembuka">Ketua RT 01 RW Jamaras</span>, dengan ini menerangkan bahwa:
+                        </p>
+
+                        <table class="bio-table">
+                            <tr>
+                                <td class="bio-label">Nama Lengkap</td>
+                                <td class="bio-colon">:</td>
+                                <td><b id="prevNamaWarga">-</b></td>
+                            </tr>
+                            <tr>
+                                <td class="bio-label">Nomor Induk Kependudukan (NIK)</td>
+                                <td class="bio-colon">:</td>
+                                <td id="prevNikWarga">-</td>
+                            </tr>
+                            <tr>
+                                <td class="bio-label">Tempat / Tanggal Lahir</td>
+                                <td class="bio-colon">:</td>
+                                <td id="prevTtlWarga">-</td>
+                            </tr>
+                            <tr>
+                                <td class="bio-label">Jenis Kelamin</td>
+                                <td class="bio-colon">:</td>
+                                <td id="prevJkWarga">-</td>
+                            </tr>
+                            <tr>
+                                <td class="bio-label">Agama</td>
+                                <td class="bio-colon">:</td>
+                                <td id="prevAgamaWarga">-</td>
+                            </tr>
+                            <tr>
+                                <td class="bio-label">Pekerjaan</td>
+                                <td class="bio-colon">:</td>
+                                <td id="prevPekerjaanWarga">-</td>
+                            </tr>
+                            <tr>
+                                <td class="bio-label">Alamat</td>
+                                <td class="bio-colon">:</td>
+                                <td id="prevAlamatWarga">-</td>
+                            </tr>
+                        </table>
+
+                        <p style="text-align:justify; margin:12px 0;">
+                            Adalah benar warga yang berdomisili di lingkungan wilayah kami dan berkelakuan baik. Surat pengantar ini diberikan kepada yang bersangkutan untuk keperluan:
+                        </p>
+
+                        <div style="margin:10px 16px 14px 16px; padding:10px 14px; border:1px solid #334155; background:#f8fafc;">
+                            <div style="font-weight:bold; font-size:15px;" id="prevJenisSurat">Pengantar Pembuatan KTP / KK</div>
+                            <div id="prevKeteranganTambahan" style="font-size:13px; margin-top:4px; color:#334155;"></div>
+                        </div>
+
+                        <p style="text-align:justify; margin:12px 0;">
+                            Demikian surat pengantar ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.
+                        </p>
+
+                        <div class="tte-wrapper">
+                            <div class="tte-box">
+                                <div id="prevTanggalTempat">Jamaras, 01 Desember 2026</div>
+                                <div style="font-weight:bold; margin-top:2px;" id="prevJabatanTtd">Ketua RT 01</div>
+
+                                <div class="tte-qr-frame" id="prevQrFrame">
+                                    <img id="prevQrImg" src="" alt="QR TTE" class="d-none">
+                                    <span id="prevQrPlaceholder" style="font-family:Arial,sans-serif; font-size:10px; color:#64748b; padding:12px 6px;">
+                                        Klik "Terbitkan Surat &amp; Buat TTE QR Code"
+                                    </span>
+                                    <div class="tte-kode-kecil d-none" id="prevKodeVerifikasi">TTE-RW-...</div>
+                                </div>
+
+                                <div style="font-weight:bold; text-decoration:underline; margin-top:4px;" id="prevNamaPenandatangan">( Nama Penandatangan )</div>
+                                <div class="tte-footnote">Dokumen ini telah ditandatangani secara elektronik</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="qrHiddenGenerator"></div>
+
+<script>
+    const SB_URL = "https://nuxybltpoldavntkrabh.supabase.co";
+    const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51eHlibHRwb2xkYXZudGtyYWJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3NjA1MTEsImV4cCI6MjA5MjMzNjUxMX0.vVD4cxYt9AWA4XcLrSnA7Pat6K5Mt3mQ61Qct6j_uUg";
+    const _sb = supabase.createClient(SB_URL, SB_KEY);
+
+    let modeSumber = 'rw'; // 'rw' atau 'rt'
+    let rtAktif = '01';
+    let userEmailAktif = '';
+    let semuaWarga = [];
+    let wargaTersaring = [];
+    let currentKodeVerifikasi = '';
+    let currentVerifikasiUrl = '';
+    let currentQrDataUrl = '';
+
+    // ==========================================
+    // UTILITAS CAPACITOR & FORMATTER
+    // ==========================================
+    function isCapacitorNative() {
+        return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    }
+
+    function getCapacitorPlugin(name) {
+        return window.Capacitor?.Plugins?.[name] || null;
+    }
+
+    function isShareCanceledError(err) {
+        return /cancel/i.test(String(err?.message || err || ''));
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    }
+
+    function uint8ToBase64(uint8) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < uint8.length; i += chunk) {
+            bin += String.fromCharCode.apply(null, uint8.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+    }
+
+    function utf8ToBase64(str) {
+        return uint8ToBase64(new TextEncoder().encode(str));
+    }
+
+    function encodeBase64UrlJson(obj) {
+        const bytes = new TextEncoder().encode(JSON.stringify(obj));
+        return uint8ToBase64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    async function simpanAtauBagikanFileCapacitor(base64Data, fileName, mode, titleText) {
+        const Filesystem = getCapacitorPlugin('Filesystem');
+        const Share = getCapacitorPlugin('Share');
+        if (!Filesystem) {
+            throw new Error("Plugin Filesystem Capacitor belum tersedia.");
+        }
+
+        if (mode === 'share') {
+            if (!Share) throw new Error("Plugin Share Capacitor belum tersedia.");
+            await Filesystem.writeFile({
+                path: fileName,
+                data: base64Data,
+                directory: 'CACHE',
+                recursive: true
+            });
+            const uriRes = await Filesystem.getUri({ path: fileName, directory: 'CACHE' });
+            if (!uriRes?.uri) throw new Error("Gagal mendapatkan URI file.");
+            try {
+                await Share.share({
+                    title: titleText,
+                    text: titleText,
+                    files: [uriRes.uri],
+                    dialogTitle: titleText
+                });
+            } catch (err) {
+                if (!isShareCanceledError(err)) throw err;
+            }
+            return;
+        }
+
+        try {
+            const perm = await Filesystem.checkPermissions();
+            if (perm?.publicStorage !== 'granted' && typeof Filesystem.requestPermissions === 'function') {
+                await Filesystem.requestPermissions();
+            }
+        } catch (_) {}
+
+        let savedTo = 'DOCUMENTS';
+        let fileUri = null;
+        try {
+            await Filesystem.writeFile({
+                path: `KasRW/${fileName}`,
+                data: base64Data,
+                directory: 'DOCUMENTS',
+                recursive: true
+            });
+            const uriRes = await Filesystem.getUri({ path: `KasRW/${fileName}`, directory: 'DOCUMENTS' });
+            fileUri = uriRes?.uri;
+        } catch (docErr) {
+            console.warn("Gagal simpan ke Documents, fallback ke Cache:", docErr);
+            savedTo = 'CACHE';
+            await Filesystem.writeFile({
+                path: fileName,
+                data: base64Data,
+                directory: 'CACHE',
+                recursive: true
+            });
+            const uriRes = await Filesystem.getUri({ path: fileName, directory: 'CACHE' });
+            fileUri = uriRes?.uri;
+        }
+
+        if (savedTo === 'DOCUMENTS') {
+            alert(`✅ File berhasil disimpan di Documents/KasRW/${fileName}`);
+        } else if (Share && fileUri) {
+            try {
+                await Share.share({
+                    title: titleText,
+                    text: titleText,
+                    files: [fileUri],
+                    dialogTitle: 'Simpan atau Bagikan Dokumen'
+                });
+            } catch (err) {
+                if (!isShareCanceledError(err)) throw err;
+            }
+        } else {
+            alert(`✅ File disimpan sementara di Cache (${fileName}).`);
+        }
+    }
+
+    // ==========================================
+    // TEMA, NAVIGASI & PENGATURAN KOP
+    // ==========================================
+    function inisialisasiTema() {
+        const key = modeSumber === 'rt' ? 'theme_rt' : 'theme_rw';
+        const saved = localStorage.getItem(key) || 'light';
+        document.body.classList.toggle('dark-theme', saved === 'dark');
+    }
+
+    function toggleTema() {
+        const isDark = document.body.classList.toggle('dark-theme');
+        const key = modeSumber === 'rt' ? 'theme_rt' : 'theme_rw';
+        localStorage.setItem(key, isDark ? 'dark' : 'light');
+    }
+
+    function kembaliKeDashboard() {
+        if (modeSumber === 'rt') {
+            window.location.href = `dashboard-rt.html?rt=${encodeURIComponent(rtAktif)}`;
+        } else {
+            window.location.href = 'dashboard-rw.html';
+        }
+    }
+
+    function togglePengaturanKop() {
+        document.getElementById('boxPengaturanKop').classList.toggle('d-none');
+    }
+
+    function getDefaultVerifikasiUrl() {
+        const origin = window.location.origin || '';
+        if (origin.startsWith('http://localhost') || origin.startsWith('capacitor://') || window.location.protocol === 'file:') {
+            return 'verifikasi-surat.html';
+        }
+        const dir = window.location.pathname.replace(/[^/]*$/, '');
+        return `${origin}${dir}verifikasi-surat.html`;
+    }
+
+    function muatPengaturanKop() {
+        try {
+            const cfg = JSON.parse(localStorage.getItem('surat_kop_config_rw') || '{}');
+            if (cfg.kopJudulRw) document.getElementById('kopJudulRw').value = cfg.kopJudulRw;
+            if (cfg.kopWilayah !== undefined) document.getElementById('kopWilayah').value = cfg.kopWilayah;
+            if (cfg.kopAlamat) document.getElementById('kopAlamat').value = cfg.kopAlamat;
+            document.getElementById('urlVerifikasiBase').value = cfg.urlVerifikasiBase || getDefaultVerifikasiUrl();
+        } catch (_) {
+            document.getElementById('urlVerifikasiBase').value = getDefaultVerifikasiUrl();
+        }
+    }
+
+    function simpanPengaturanKop() {
+        const cfg = {
+            kopJudulRw: document.getElementById('kopJudulRw').value.trim() || 'RUKUN WARGA JAMARAS',
+            kopWilayah: document.getElementById('kopWilayah').value.trim(),
+            kopAlamat: document.getElementById('kopAlamat').value.trim() || 'Sekretariat RW Jamaras',
+            urlVerifikasiBase: document.getElementById('urlVerifikasiBase').value.trim() || getDefaultVerifikasiUrl()
+        };
+        localStorage.setItem('surat_kop_config_rw', JSON.stringify(cfg));
+        perbaruiPreviewSurat();
+    }
+
+    function getKeyNamaPenandatangan() {
+        const peran = document.getElementById('penandatanganPeran').value;
+        const rt = document.getElementById('rtNomorSurat').value;
+        return peran === 'RW' ? 'ttd_nama_ketua_rw' : `ttd_nama_ketua_rt_${rt}`;
+    }
+
+    function muatNamaPenandatangan() {
+        const saved = localStorage.getItem(getKeyNamaPenandatangan()) || '';
+        document.getElementById('namaPenandatangan').value = saved;
+    }
+
+    function simpanNamaPenandatangan() {
+        const val = document.getElementById('namaPenandatangan').value.trim();
+        localStorage.setItem(getKeyNamaPenandatangan(), val);
+    }
+
+    // ==========================================
+    // DATA WARGA & AUTO-FILL IDENTITAS
+    // ==========================================
+    function formatTanggalIndo(tglStr) {
+        if (!tglStr) return '';
+        const d = new Date(tglStr + (tglStr.length === 10 ? 'T00:00:00' : ''));
+        if (isNaN(d.getTime())) return tglStr;
+        return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+    }
+
+    function tebakJenisKelaminDariNik(nik) {
+        const clean = String(nik || '').replace(/\D/g, '');
+        if (clean.length < 8) return 'Laki-laki';
+        const dd = parseInt(clean.substring(6, 8), 10);
+        return dd > 40 ? 'Perempuan' : 'Laki-laki';
+    }
+
+    async function ambilDataWarga() {
+        let query = _sb.from('warga').select('*').order('rt_scope', { ascending: true }).order('nama_lengkap', { ascending: true });
+        if (modeSumber === 'rt') {
+            query = query.eq('rt_scope', `RT_${rtAktif}`);
+        }
+        const { data, error } = await query;
+        if (!error && Array.isArray(data)) {
+            semuaWarga = data;
+        } else {
+            semuaWarga = [];
+        }
+        muatUlangPilihanWarga();
+    }
+
+    function muatUlangPilihanWarga() {
+        const filterRt = modeSumber === 'rw' ? document.getElementById('filterRtSumber').value : `RT_${rtAktif}`;
+        wargaTersaring = semuaWarga.filter(w => filterRt === 'Semua' || w.rt_scope === filterRt);
+
+        document.getElementById('jumlahWargaBadge').innerText = `${wargaTersaring.length} warga`;
+
+        const select = document.getElementById('dropdownWarga');
+        select.innerHTML = '<option value="">-- Pilih Nama Warga --</option>';
+        wargaTersaring.forEach((w, idx) => {
+            const rtLabel = (w.rt_scope || '').replace('_', ' ');
+            const opt = document.createElement('option');
+            opt.value = String(idx);
+            opt.textContent = `${w.nama_lengkap || '-'} (${rtLabel} • ${w.nik || 'Tanpa NIK'})`;
+            select.appendChild(opt);
+        });
+    }
+
+    function filterDaftarWarga() {
+        const q = document.getElementById('cariWargaInput').value.trim().toLowerCase();
+        const box = document.getElementById('wargaDropdownList');
+        const matches = wargaTersaring
+            .map((w, idx) => ({ w, idx }))
+            .filter(({ w }) => {
+                if (!q) return true;
+                return (w.nama_lengkap || '').toLowerCase().includes(q) || (w.nik || '').toLowerCase().includes(q);
+            })
+            .slice(0, 25);
+
+        if (matches.length === 0) {
+            box.innerHTML = '<div class="warga-option" style="color:var(--text-muted); cursor:default;">Tidak ada warga cocok. Silakan ketik manual di form bawah.</div>';
+        } else {
+            box.innerHTML = matches.map(({ w, idx }) => {
+                const rtLabel = escapeHtml((w.rt_scope || '').replace('_', ' '));
+                return `
+                    <div class="warga-option" onclick="pilihWargaDariSearch(${idx})">
+                        <b>${escapeHtml(w.nama_lengkap)}</b>
+                        <small>NIK: ${escapeHtml(w.nik || '-')} • ${rtLabel} • No. Rumah: ${escapeHtml(w.no_rumah || '-')}</small>
+                    </div>
+                `;
+            }).join('');
+        }
+        box.classList.remove('d-none');
+    }
+
+    function pilihWargaDariSearch(idx) {
+        document.getElementById('wargaDropdownList').classList.add('d-none');
+        document.getElementById('dropdownWarga').value = String(idx);
+        isiFormDariWarga(wargaTersaring[idx]);
+    }
+
+    function pilihWargaDariDropdown(idxStr) {
+        if (idxStr === '') return;
+        const w = wargaTersaring[parseInt(idxStr, 10)];
+        if (w) isiFormDariWarga(w);
+    }
+
+    function isiFormDariWarga(w) {
+        if (!w) return;
+        document.getElementById('cariWargaInput').value = w.nama_lengkap || '';
+        document.getElementById('namaWarga').value = w.nama_lengkap || '';
+        document.getElementById('nikWarga').value = (w.nik || '').replace(/\D/g, '').slice(0, 16);
+
+        const tglIndo = formatTanggalIndo(w.tanggal_lahir);
+        const ttl = w.tempat_lahir ? `${w.tempat_lahir}, ${tglIndo}` : tglIndo;
+        document.getElementById('ttlWarga').value = ttl || '';
+
+        const jk = w.jenis_kelamin || tebakJenisKelaminDariNik(w.nik);
+        document.getElementById('jkWarga').value = jk === 'Perempuan' ? 'Perempuan' : 'Laki-laki';
+
+        if (w.agama) document.getElementById('agamaWarga').value = w.agama;
+        document.getElementById('pekerjaanWarga').value = w.pekerjaan || '';
+
+        const rtKode = (w.rt_scope || `RT_${rtAktif}`).replace('RT_', '');
+        const noRumahTxt = (w.no_rumah && w.no_rumah !== '-') ? `, No. Rumah ${w.no_rumah}` : '';
+        const kopWilayah = document.getElementById('kopWilayah').value.trim();
+        const wilayahSuffix = kopWilayah ? `, ${kopWilayah}` : '';
+        document.getElementById('alamatWarga').value = w.alamat || `Jamaras RT ${rtKode} / RW Jamaras${noRumahTxt}${wilayahSuffix}`;
+
+        if (/^\d{2}$/.test(rtKode)) {
+            document.getElementById('rtNomorSurat').value = rtKode;
+            if (document.getElementById('penandatanganPeran').value === 'RT') {
+                muatNamaPenandatangan();
+                isiNomorSuratOtomatis();
+            }
+        }
+        perbaruiPreviewSurat();
+    }
+
+    document.addEventListener('click', (e) => {
+        const box = document.getElementById('wargaDropdownList');
+        const input = document.getElementById('cariWargaInput');
+        if (box && input && !box.contains(e.target) && e.target !== input) {
+            box.classList.add('d-none');
+        }
+    });
+
+    // ==========================================
+    // FORM SURAT, NOMOR OTOMATIS & PREVIEW A4
+    // ==========================================
+    function keRomawi(bulan1Based) {
+        const map = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        return map[(bulan1Based - 1)] || 'I';
+    }
+
+    function isiNomorSuratOtomatis() {
+        const tglVal = document.getElementById('tanggalSurat').value || new Date().toISOString().split('T')[0];
+        const parts = tglVal.split('-');
+        const tahun = parts[0] || String(new Date().getFullYear());
+        const bulan = parseInt(parts[1] || String(new Date().getMonth() + 1), 10);
+        const peran = document.getElementById('penandatanganPeran').value;
+        const rt = document.getElementById('rtNomorSurat').value;
+
+        let urutan = 1;
+        try {
+            const list = JSON.parse(localStorage.getItem('riwayat_surat_tte_jamaras') || '[]');
+            urutan = list.length + 1;
+        } catch (_) {}
+
+        const seqStr = String(urutan).padStart(3, '0');
+        const unitTag = peran === 'RW' ? 'SP-RW/JAMARAS' : `SP-RT${rt}/RW-JAMARAS`;
+        document.getElementById('nomorSurat').value = `${seqStr}/${unitTag}/${keRomawi(bulan)}/${tahun}`;
+        perbaruiPreviewSurat();
+    }
+
+    function onJenisSuratChange() {
+        const val = document.getElementById('jenisSurat').value;
+        document.getElementById('wrapKeperluanManual').classList.toggle('d-none', val !== 'MANUAL');
+        perbaruiPreviewSurat();
+    }
+
+    function onPenandatanganChange() {
+        const peran = document.getElementById('penandatanganPeran').value;
+        document.getElementById('wrapPilihRtTtd').classList.toggle('d-none', peran === 'RW');
+        muatNamaPenandatangan();
+        isiNomorSuratOtomatis();
+        perbaruiPreviewSurat();
+    }
+
+    function onRtNomorSuratChange() {
+        muatNamaPenandatangan();
+        isiNomorSuratOtomatis();
+        perbaruiPreviewSurat();
+    }
+
+    function getJenisSuratFinal() {
+        const val = document.getElementById('jenisSurat').value;
+        if (val === 'MANUAL') {
+            return document.getElementById('keperluanManual').value.trim() || 'Surat Pengantar';
+        }
+        return val;
+    }
+
+    function getJabatanPenandatangan() {
+        const peran = document.getElementById('penandatanganPeran').value;
+        const rt = document.getElementById('rtNomorSurat').value;
+        return peran === 'RW' ? 'Ketua RW Jamaras' : `Ketua RT ${rt}`;
+    }
+
+    function perbaruiPreviewSurat() {
+        const kopRw = document.getElementById('kopJudulRw').value.trim() || 'RUKUN WARGA JAMARAS';
+        const kopWilayah = document.getElementById('kopWilayah').value.trim();
+        const kopAlamat = document.getElementById('kopAlamat').value.trim() || 'Sekretariat RW Jamaras';
+
+        const peran = document.getElementById('penandatanganPeran').value;
+        const rt = document.getElementById('rtNomorSurat').value;
+
+        document.getElementById('prevKopBaris1').innerText = peran === 'RW'
+            ? `PEMERINTAH WILAYAH ${kopRw.toUpperCase()}`
+            : `PENGURUS RUKUN TETANGGA ${rt} / ${kopRw.toUpperCase()}`;
+        document.getElementById('prevKopBaris2').innerText = kopRw.toUpperCase();
+        document.getElementById('prevKopBaris3').innerText = kopWilayah ? `${kopAlamat} • ${kopWilayah}` : kopAlamat;
+
+        document.getElementById('prevNomorSurat').innerText = document.getElementById('nomorSurat').value.trim() || '-';
+
+        const jabatan = getJabatanPenandatangan();
+        document.getElementById('prevJabatanPembuka').innerText = peran === 'RW' ? jabatan : `${jabatan} RW Jamaras`;
+        document.getElementById('prevJabatanTtd').innerText = jabatan;
+
+        document.getElementById('prevNamaWarga').innerText = document.getElementById('namaWarga').value.trim() || '-';
+        document.getElementById('prevNikWarga').innerText = document.getElementById('nikWarga').value.trim() || '-';
+        document.getElementById('prevTtlWarga').innerText = document.getElementById('ttlWarga').value.trim() || '-';
+        document.getElementById('prevJkWarga').innerText = document.getElementById('jkWarga').value || '-';
+        document.getElementById('prevAgamaWarga').innerText = document.getElementById('agamaWarga').value || '-';
+        document.getElementById('prevPekerjaanWarga').innerText = document.getElementById('pekerjaanWarga').value.trim() || '-';
+        document.getElementById('prevAlamatWarga').innerText = document.getElementById('alamatWarga').value.trim() || '-';
+
+        document.getElementById('prevJenisSurat').innerText = getJenisSuratFinal();
+        const ketTambahan = document.getElementById('keteranganTambahan').value.trim();
+        const elKet = document.getElementById('prevKeteranganTambahan');
+        elKet.innerText = ketTambahan ? `Keterangan: ${ketTambahan}` : '';
+        elKet.style.display = ketTambahan ? 'block' : 'none';
+
+        const tglStr = document.getElementById('tanggalSurat').value;
+        document.getElementById('prevTanggalTempat').innerText = `Jamaras, ${formatTanggalIndo(tglStr) || '-'}`;
+        document.getElementById('prevNamaPenandatangan').innerText = document.getElementById('namaPenandatangan').value.trim() || '( Nama Penandatangan )';
+    }
+
+    // ==========================================
+    // TANDA TANGAN ELEKTRONIK (TTE) QR CODE
+    // ==========================================
+    function buatKodeVerifikasiUnik() {
+        const tglVal = (document.getElementById('tanggalSurat').value || new Date().toISOString().split('T')[0]).replace(/-/g, '');
+        const peran = document.getElementById('penandatanganPeran').value;
+        const rt = document.getElementById('rtNomorSurat').value;
+        const prefix = peran === 'RW' ? 'TTE-RW' : `TTE-RT${rt}`;
+        const rand4 = Math.floor(1000 + Math.random() * 9000);
+        return `${prefix}-${tglVal}-${rand4}`;
+    }
+
+    function generateQrCodePngDataUrl(textPayload) {
+        return new Promise((resolve, reject) => {
+            if (typeof QRCode === 'undefined') {
+                reject(new Error("Library QRCode (qrcodejs) gagal dimuat."));
+                return;
+            }
+            const host = document.getElementById('qrHiddenGenerator');
+            host.innerHTML = '';
+            new QRCode(host, {
+                text: textPayload,
+                width: 240,
+                height: 240,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.M
+            });
+
+            setTimeout(() => {
+                const canvas = host.querySelector('canvas');
+                if (canvas) {
+                    resolve(canvas.toDataURL('image/png'));
+                    return;
+                }
+                const img = host.querySelector('img');
+                if (img && img.src) {
+                    resolve(img.src);
+                    return;
+                }
+                reject(new Error("Gagal merender gambar QR Code."));
+            }, 60);
+        });
+    }
+
+    function tampilkanQrPadaSurat(qrDataUrl, kodeVerifikasi, verifikasiUrl) {
+        currentQrDataUrl = qrDataUrl;
+        currentKodeVerifikasi = kodeVerifikasi;
+        currentVerifikasiUrl = verifikasiUrl;
+
+        const img = document.getElementById('prevQrImg');
+        const placeholder = document.getElementById('prevQrPlaceholder');
+        const kodeEl = document.getElementById('prevKodeVerifikasi');
+
+        img.src = qrDataUrl;
+        img.classList.remove('d-none');
+        placeholder.classList.add('d-none');
+        kodeEl.innerText = kodeVerifikasi;
+        kodeEl.classList.remove('d-none');
+
+        document.getElementById('btnBukaVerifikasi').disabled = false;
+    }
+
+    async function terbitkanSuratTTE() {
+        const namaWarga = document.getElementById('namaWarga').value.trim();
+        const nikWarga = document.getElementById('nikWarga').value.trim();
+        const nomorSurat = document.getElementById('nomorSurat').value.trim();
+        const tanggalSurat = document.getElementById('tanggalSurat').value;
+        const namaPenandatangan = document.getElementById('namaPenandatangan').value.trim();
+
+        if (!namaWarga) { alert("⚠️ Nama warga wajib diisi!"); return; }
+        if (!nomorSurat) { alert("⚠️ Nomor surat wajib diisi!"); return; }
+        if (!tanggalSurat) { alert("⚠️ Tanggal surat wajib dipilih!"); return; }
+        if (!namaPenandatangan) { alert("⚠️ Nama penandatangan (Ketua RT / Ketua RW) wajib diisi!"); return; }
+
+        perbaruiPreviewSurat();
+
+        const btn = document.getElementById('btnTerbitkanTTE');
+        btn.disabled = true;
+        btn.innerText = "⏳ Membuat TTE QR & Menyimpan Log...";
+
+        try {
+            const kodeVerifikasi = buatKodeVerifikasiUnik();
+            const jenisSurat = getJenisSuratFinal();
+            const jabatanPenandatangan = getJabatanPenandatangan();
+            const rtScope = document.getElementById('penandatanganPeran').value === 'RW'
+                ? 'RW_PUSAT'
+                : `RT_${document.getElementById('rtNomorSurat').value}`;
+
+            const compactOffline = {
+                k: kodeVerifikasi,
+                n: nomorSurat,
+                j: jenisSurat,
+                t: tanggalSurat,
+                w: namaWarga,
+                r: rtScope,
+                p: namaPenandatangan,
+                jb: jabatanPenandatangan
+            };
+            const baseUrl = document.getElementById('urlVerifikasiBase').value.trim() || getDefaultVerifikasiUrl();
+            const sep = baseUrl.includes('?') ? '&' : '?';
+            const verifikasiUrl = `${baseUrl}${sep}kode=${encodeURIComponent(kodeVerifikasi)}&d=${encodeBase64UrlJson(compactOffline)}`;
+
+            const qrDataUrl = await generateQrCodePngDataUrl(verifikasiUrl);
+            tampilkanQrPadaSurat(qrDataUrl, kodeVerifikasi, verifikasiUrl);
+
+            const record = {
+                kode_verifikasi: kodeVerifikasi,
+                nomor_surat: nomorSurat,
+                jenis_surat: jenisSurat,
+                keperluan: document.getElementById('keteranganTambahan').value.trim(),
+                tanggal_surat: tanggalSurat,
+                rt_scope: rtScope,
+                nik: nikWarga,
+                nama_warga: namaWarga,
+                ttl: document.getElementById('ttlWarga').value.trim(),
+                jenis_kelamin: document.getElementById('jkWarga').value,
+                agama: document.getElementById('agamaWarga').value,
+                pekerjaan: document.getElementById('pekerjaanWarga').value.trim(),
+                alamat: document.getElementById('alamatWarga').value.trim(),
+                jabatan_penandatangan: jabatanPenandatangan,
+                nama_penandatangan: namaPenandatangan,
+                status: 'sah',
+                created_by: userEmailAktif || null
+            };
+
+            simpanRiwayatLokal(record, verifikasiUrl);
+
+            let dbSaved = false;
+            let dbErrMsg = '';
+            try {
+                const { error } = await _sb.from('surat_pengantar').insert([record]);
+                if (error) throw new Error(error.message);
+                dbSaved = true;
+            } catch (dbErr) {
+                dbErrMsg = dbErr.message || String(dbErr);
+                console.warn("Gagal simpan ke Supabase surat_pengantar:", dbErr);
+            }
+
+            const statusBox = document.getElementById('statusTerbitBox');
+            statusBox.classList.remove('d-none', 'notice-warn');
+            if (dbSaved) {
+                statusBox.innerHTML = `✅ Surat diterbitkan &amp; tersimpan ke database!<br>Kode Verifikasi: <b>${escapeHtml(kodeVerifikasi)}</b>`;
+            } else {
+                statusBox.classList.add('notice-warn');
+                statusBox.innerHTML = `⚠️ TTE QR Code berhasil dibuat &amp; disimpan lokal (<b>${escapeHtml(kodeVerifikasi)}</b>), namun log Supabase gagal (${escapeHtml(dbErrMsg)}). Pastikan tabel <code>surat_pengantar</code> sudah dibuat di Supabase (lihat file <code>supabase-surat-pengantar.sql</code>).`;
+            }
+
+            muatRiwayatSurat();
+        } catch (err) {
+            alert("❌ Gagal menerbitkan TTE QR Code: " + (err.message || err));
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "🔐 Terbitkan Surat & Buat TTE QR Code";
+        }
+    }
+
+    function simpanRiwayatLokal(record, verifikasiUrl) {
+        try {
+            const list = JSON.parse(localStorage.getItem('riwayat_surat_tte_jamaras') || '[]');
+            const entry = { ...record, verifikasi_url: verifikasiUrl, created_at: new Date().toISOString() };
+            const filtered = list.filter(x => x.kode_verifikasi !== record.kode_verifikasi);
+            filtered.unshift(entry);
+            localStorage.setItem('riwayat_surat_tte_jamaras', JSON.stringify(filtered.slice(0, 50)));
+        } catch (_) {}
+    }
+
+    async function muatRiwayatSurat() {
+        const container = document.getElementById('listRiwayatSurat');
+        let items = [];
+        try {
+            const { data, error } = await _sb
+                .from('surat_pengantar')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(20);
+            if (!error && Array.isArray(data)) {
+                items = data;
+            }
+        } catch (_) {}
+
+        if (items.length === 0) {
+            try {
+                items = JSON.parse(localStorage.getItem('riwayat_surat_tte_jamaras') || '[]');
+            } catch (_) {
+                items = [];
+            }
+        }
+
+        if (items.length === 0) {
+            container.innerHTML = '<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:14px 0;">Belum ada riwayat surat.</div>';
+            return;
+        }
+
+        window._cacheRiwayatSurat = items;
+        container.innerHTML = items.map((item, idx) => {
+            const isSah = String(item.status || 'sah').toLowerCase() === 'sah';
+            return `
+                <div class="history-item">
+                    <div>
+                        <div style="font-weight:700;">${escapeHtml(item.nama_warga)} — ${escapeHtml(item.jenis_surat)}</div>
+                        <div style="font-size:10.5px; color:var(--text-muted);">
+                            ${escapeHtml(item.nomor_surat)} • ${escapeHtml(item.kode_verifikasi)} • ${escapeHtml(formatTanggalIndo(item.tanggal_surat))}
+                        </div>
+                        <span class="${isSah ? 'badge-sah' : 'badge-cabut'}">${isSah ? 'SAH' : 'DICABUT'}</span>
+                    </div>
+                    <button type="button" class="btn-ui" style="padding:5px 9px; font-size:10px; white-space:nowrap;" onclick="muatSuratDariRiwayat(${idx})">Buka</button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function muatSuratDariRiwayat(idx) {
+        const item = (window._cacheRiwayatSurat || [])[idx];
+        if (!item) return;
+
+        document.getElementById('namaWarga').value = item.nama_warga || '';
+        document.getElementById('nikWarga').value = item.nik || '';
+        document.getElementById('ttlWarga').value = item.ttl || '';
+        document.getElementById('jkWarga').value = item.jenis_kelamin || 'Laki-laki';
+        document.getElementById('agamaWarga').value = item.agama || 'Islam';
+        document.getElementById('pekerjaanWarga').value = item.pekerjaan || '';
+        document.getElementById('alamatWarga').value = item.alamat || '';
+        document.getElementById('nomorSurat').value = item.nomor_surat || '';
+        document.getElementById('tanggalSurat').value = item.tanggal_surat || '';
+        document.getElementById('keteranganTambahan').value = item.keperluan || '';
+
+        const jenisSelect = document.getElementById('jenisSurat');
+        const opsiCocok = Array.from(jenisSelect.options).some(o => o.value === item.jenis_surat);
+        if (opsiCocok) {
+            jenisSelect.value = item.jenis_surat;
+            document.getElementById('wrapKeperluanManual').classList.add('d-none');
+        } else {
+            jenisSelect.value = 'MANUAL';
+            document.getElementById('wrapKeperluanManual').classList.remove('d-none');
+            document.getElementById('keperluanManual').value = item.jenis_surat || '';
+        }
+
+        const isRw = (item.rt_scope === 'RW_PUSAT' || /RW/i.test(item.jabatan_penandatangan || ''));
+        document.getElementById('penandatanganPeran').value = isRw ? 'RW' : 'RT';
+        document.getElementById('wrapPilihRtTtd').classList.toggle('d-none', isRw);
+        if (!isRw && item.rt_scope) {
+            document.getElementById('rtNomorSurat').value = item.rt_scope.replace('RT_', '');
+        }
+        document.getElementById('namaPenandatangan').value = item.nama_penandatangan || '';
+
+        perbaruiPreviewSurat();
+
+        const compactOffline = {
+            k: item.kode_verifikasi,
+            n: item.nomor_surat,
+            j: item.jenis_surat,
+            t: item.tanggal_surat,
+            w: item.nama_warga,
+            r: item.rt_scope,
+            p: item.nama_penandatangan,
+            jb: item.jabatan_penandatangan
+        };
+        const baseUrl = document.getElementById('urlVerifikasiBase').value.trim() || getDefaultVerifikasiUrl();
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        const verifikasiUrl = item.verifikasi_url || `${baseUrl}${sep}kode=${encodeURIComponent(item.kode_verifikasi)}&d=${encodeBase64UrlJson(compactOffline)}`;
+        const qrDataUrl = await generateQrCodePngDataUrl(verifikasiUrl);
+        tampilkanQrPadaSurat(qrDataUrl, item.kode_verifikasi, verifikasiUrl);
+    }
+
+    function bukaHalamanVerifikasiAktif() {
+        if (!currentKodeVerifikasi) return;
+        const compactOffline = {
+            k: currentKodeVerifikasi,
+            n: document.getElementById('nomorSurat').value.trim(),
+            j: getJenisSuratFinal(),
+            t: document.getElementById('tanggalSurat').value,
+            w: document.getElementById('namaWarga').value.trim(),
+            r: document.getElementById('penandatanganPeran').value === 'RW' ? 'RW_PUSAT' : `RT_${document.getElementById('rtNomorSurat').value}`,
+            p: document.getElementById('namaPenandatangan').value.trim(),
+            jb: getJabatanPenandatangan()
+        };
+        const localUrl = `verifikasi-surat.html?kode=${encodeURIComponent(currentKodeVerifikasi)}&d=${encodeBase64UrlJson(compactOffline)}`;
+        window.open(localUrl, '_blank');
+    }
+
+    // ==========================================
+    // EKSPOR PDF (A4) & WORD (.DOC) + QR EMBEDDED
+    // ==========================================
+    function buatNamaFileSurat(ekstensi) {
+        const nama = (document.getElementById('namaWarga').value.trim() || 'warga')
+            .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const kode = (currentKodeVerifikasi || Date.now().toString().slice(-6)).toLowerCase();
+        return `surat-pengantar-${nama}-${kode}.${ekstensi}`;
+    }
+
+    async function eksporPdfSurat(mode) {
+        if (!currentQrDataUrl) {
+            const lanjut = confirm("TTE QR Code belum dibuat. Terbitkan TTE QR Code otomatis sebelum ekspor PDF?");
+            if (lanjut) {
+                await terbitkanSuratTTE();
+                if (!currentQrDataUrl) return;
+            }
+        }
+
+        const paper = document.getElementById('a4LetterPaper');
+        if (!paper || typeof html2canvas === 'undefined' || !window.jspdf) {
+            alert("Library PDF (html2canvas / jsPDF) belum siap.");
+            return;
+        }
+
+        try {
+            const canvas = await html2canvas(paper, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                scrollX: 0,
+                scrollY: 0,
+                width: 794,
+                windowWidth: 1024
+            });
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+            const pageW = 210;
+            const pageH = 297;
+            const imgData = canvas.toDataURL('image/png');
+            const ratio = canvas.height / canvas.width;
+            let renderW = pageW;
+            let renderH = pageW * ratio;
+            if (renderH > pageH) {
+                renderH = pageH;
+                renderW = pageH / ratio;
+            }
+            const offsetX = (pageW - renderW) / 2;
+            pdf.addImage(imgData, 'PNG', offsetX, 0, renderW, renderH, undefined, 'FAST');
+
+            const fileName = buatNamaFileSurat('pdf');
+
+            if (isCapacitorNative()) {
+                const base64Pdf = pdf.output('datauristring').split(',')[1];
+                await simpanAtauBagikanFileCapacitor(base64Pdf, fileName, mode, 'Surat Pengantar TTE RW Jamaras');
+                return;
+            }
+
+            if (mode === 'share') {
+                const blob = pdf.output('blob');
+                const file = new File([blob], fileName, { type: 'application/pdf' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: 'Surat Pengantar RT/RW', text: `Surat Pengantar (${currentKodeVerifikasi || ''})` });
+                } else {
+                    pdf.save(fileName);
+                }
+            } else {
+                pdf.save(fileName);
+            }
+        } catch (err) {
+            alert("Gagal mengekspor PDF: " + (err.message || err));
+        }
+    }
+
+    function bangunDokumenMhtmlWord() {
+        const kopBaris1 = escapeHtml(document.getElementById('prevKopBaris1').innerText);
+        const kopBaris2 = escapeHtml(document.getElementById('prevKopBaris2').innerText);
+        const kopBaris3 = escapeHtml(document.getElementById('prevKopBaris3').innerText);
+        const nomor = escapeHtml(document.getElementById('prevNomorSurat').innerText);
+        const jabPembuka = escapeHtml(document.getElementById('prevJabatanPembuka').innerText);
+        const nama = escapeHtml(document.getElementById('prevNamaWarga').innerText);
+        const nik = escapeHtml(document.getElementById('prevNikWarga').innerText);
+        const ttl = escapeHtml(document.getElementById('prevTtlWarga').innerText);
+        const jk = escapeHtml(document.getElementById('prevJkWarga').innerText);
+        const agama = escapeHtml(document.getElementById('prevAgamaWarga').innerText);
+        const pekerjaan = escapeHtml(document.getElementById('prevPekerjaanWarga').innerText);
+        const alamat = escapeHtml(document.getElementById('prevAlamatWarga').innerText);
+        const jenis = escapeHtml(document.getElementById('prevJenisSurat').innerText);
+        const ket = escapeHtml(document.getElementById('keteranganTambahan').value.trim());
+        const tglTempat = escapeHtml(document.getElementById('prevTanggalTempat').innerText);
+        const jabTtd = escapeHtml(document.getElementById('prevJabatanTtd').innerText);
+        const namaTtd = escapeHtml(document.getElementById('prevNamaPenandatangan').innerText);
+        const kode = escapeHtml(currentKodeVerifikasi || 'BELUM-TERBIT');
+
+        const qrBase64 = (currentQrDataUrl && currentQrDataUrl.includes(','))
+            ? currentQrDataUrl.split(',')[1]
+            : '';
+
+        const qrHtmlBlock = qrBase64
+            ? `<div style="margin:8px 0 6px 0;"><img src="file:///C:/tte_qr.png" width="96" height="96" alt="QR TTE" /></div>
+               <div style="font-family:Arial,sans-serif;font-size:8pt;color:#334155;margin-bottom:4px;">${kode}</div>`
+            : `<div style="margin:18px 0;font-size:9pt;color:#64748b;">[QR TTE Belum Diterbitkan]</div>`;
+
+        const htmlBody = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<style>
+@page WordSection1 { size: 210mm 297mm; margin: 18mm 20mm 18mm 20mm; }
+div.WordSection1 { page: WordSection1; font-family: "Times New Roman", serif; font-size: 12pt; color: #111111; line-height: 1.45; }
+table.bio td { padding: 3px 4px; vertical-align: top; font-size: 12pt; }
+</style>
+</head>
+<body>
+<div class="WordSection1">
+  <div style="text-align:center; border-bottom:3px double #000000; padding-bottom:8px; margin-bottom:14px;">
+    <div style="font-size:13pt; font-weight:bold;">${kopBaris1}</div>
+    <div style="font-size:15pt; font-weight:bold;">${kopBaris2}</div>
+    <div style="font-size:10.5pt;">${kopBaris3}</div>
+  </div>
+  <div style="text-align:center; margin:12px 0 16px 0;">
+    <div style="font-size:13.5pt; font-weight:bold; text-decoration:underline;">SURAT PENGANTAR</div>
+    <div style="font-size:11.5pt;">Nomor : ${nomor}</div>
+  </div>
+  <p style="text-align:justify;">Yang bertanda tangan di bawah ini, ${jabPembuka}, dengan ini menerangkan bahwa:</p>
+  <table class="bio" style="width:100%; border-collapse:collapse; margin-left:12px;">
+    <tr><td style="width:185px;">Nama Lengkap</td><td style="width:16px;">:</td><td><b>${nama}</b></td></tr>
+    <tr><td>NIK</td><td>:</td><td>${nik}</td></tr>
+    <tr><td>Tempat / Tanggal Lahir</td><td>:</td><td>${ttl}</td></tr>
+    <tr><td>Jenis Kelamin</td><td>:</td><td>${jk}</td></tr>
+    <tr><td>Agama</td><td>:</td><td>${agama}</td></tr>
+    <tr><td>Pekerjaan</td><td>:</td><td>${pekerjaan}</td></tr>
+    <tr><td>Alamat</td><td>:</td><td>${alamat}</td></tr>
+  </table>
+  <p style="text-align:justify;">Adalah benar warga yang berdomisili di lingkungan wilayah kami dan berkelakuan baik. Surat pengantar ini diberikan kepada yang bersangkutan untuk keperluan:</p>
+  <div style="margin:8px 14px 12px 14px; padding:8px 12px; border:1px solid #334155; background-color:#f8fafc;">
+    <div><b>${jenis}</b></div>
+    ${ket ? `<div style="font-size:10.5pt; margin-top:4px;">Keterangan: ${ket}</div>` : ''}
+  </div>
+  <p style="text-align:justify;">Demikian surat pengantar ini dibuat dengan sebenarnya agar dapat dipergunakan sebagaimana mestinya. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+  <table style="width:100%; border-collapse:collapse; margin-top:26px;">
+    <tr>
+      <td style="width:52%;"></td>
+      <td style="width:48%; text-align:center;">
+        <div>${tglTempat}</div>
+        <div><b>${jabTtd}</b></div>
+        ${qrHtmlBlock}
+        <div style="font-weight:bold; text-decoration:underline;">${namaTtd}</div>
+        <div style="font-family:Arial,sans-serif; font-size:8.5pt; font-style:italic; color:#475569; margin-top:3px;">Dokumen ini telah ditandatangani secara elektronik</div>
+      </td>
+    </tr>
+  </table>
+</div>
+</body>
+</html>`;
+
+        function toQuotedPrintable(str) {
+            const bytes = new TextEncoder().encode(str);
+            let out = '';
+            let lineLen = 0;
+            for (let i = 0; i < bytes.length; i++) {
+                const b = bytes[i];
+                if (b === 13) continue;
+                if (b === 10) {
+                    out += '\r\n';
+                    lineLen = 0;
+                    continue;
+                }
+                const token = (b === 61 || b < 32 || b > 126)
+                    ? '=' + b.toString(16).toUpperCase().padStart(2, '0')
+                    : String.fromCharCode(b);
+                if (lineLen + token.length > 74) {
+                    out += '=\r\n';
+                    lineLen = 0;
+                }
+                out += token;
+                lineLen += token.length;
+            }
+            return out;
+        }
+
+        const boundary = '----=_NextPart_TTE_RW_JAMARAS';
+        let mhtml =
+            `MIME-Version: 1.0\r\n` +
+            `Content-Type: multipart/related; boundary="${boundary}"\r\n\r\n` +
+            `--${boundary}\r\n` +
+            `Content-Type: text/html; charset="utf-8"\r\n` +
+            `Content-Location: file:///C:/surat.htm\r\n` +
+            `Content-Transfer-Encoding: quoted-printable\r\n\r\n` +
+            toQuotedPrintable(htmlBody) + `\r\n\r\n`;
+
+        if (qrBase64) {
+            mhtml +=
+                `--${boundary}\r\n` +
+                `Content-Type: image/png\r\n` +
+                `Content-Location: file:///C:/tte_qr.png\r\n` +
+                `Content-Transfer-Encoding: base64\r\n\r\n` +
+                qrBase64 + `\r\n\r\n`;
+        }
+
+        mhtml += `--${boundary}--\r\n`;
+        return mhtml;
+    }
+
+    async function eksporWordSurat(mode) {
+        if (!currentQrDataUrl) {
+            const lanjut = confirm("TTE QR Code belum dibuat. Terbitkan TTE QR Code otomatis sebelum ekspor Word?");
+            if (lanjut) {
+                await terbitkanSuratTTE();
+                if (!currentQrDataUrl) return;
+            }
+        }
+
+        try {
+            const mhtmlContent = bangunDokumenMhtmlWord();
+            const fileName = buatNamaFileSurat('doc');
+
+            if (isCapacitorNative()) {
+                const base64Doc = utf8ToBase64(mhtmlContent);
+                await simpanAtauBagikanFileCapacitor(base64Doc, fileName, mode, 'Surat Pengantar Word RW Jamaras');
+                return;
+            }
+
+            const blob = new Blob([mhtmlContent], { type: 'application/msword' });
+            if (mode === 'share') {
+                const file = new File([blob], fileName, { type: 'application/msword' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: 'Surat Pengantar RT/RW (.doc)', text: `Surat Pengantar (${currentKodeVerifikasi || ''})` });
+                    return;
+                }
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } catch (err) {
+            alert("Gagal mengekspor Word: " + (err.message || err));
+        }
+    }
+
+    // ==========================================
+    // INISIALISASI HALAMAN
+    // ==========================================
+    async function inisialisasiHalaman() {
+        const params = new URLSearchParams(window.location.search);
+        modeSumber = params.get('from') === 'rt' ? 'rt' : 'rw';
+        rtAktif = (params.get('rt') || '01').padStart(2, '0');
+
+        inisialisasiTema();
+
+        const { data: { session } } = await _sb.auth.getSession();
+        if (!session) {
+            window.location.href = 'index.html';
+            return;
+        }
+        userEmailAktif = session.user.email || '';
+
+        muatPengaturanKop();
+
+        const todayIso = new Date().toISOString().split('T')[0];
+        document.getElementById('tanggalSurat').value = todayIso;
+
+        if (modeSumber === 'rt') {
+            document.getElementById('subHeaderInfo').innerText = `Administrasi Surat Wilayah RT ${rtAktif} • RW Jamaras`;
+            document.getElementById('penandatanganPeran').value = 'RT';
+            document.getElementById('rtNomorSurat').value = rtAktif;
+            document.getElementById('wrapFilterRtRw').classList.add('d-none');
+        } else {
+            document.getElementById('subHeaderInfo').innerText = 'Administrasi Surat Pusat • RW Jamaras';
+            document.getElementById('penandatanganPeran').value = 'RW';
+            document.getElementById('wrapPilihRtTtd').classList.add('d-none');
+            document.getElementById('wrapFilterRtRw').classList.remove('d-none');
+        }
+
+        muatNamaPenandatangan();
+        isiNomorSuratOtomatis();
+        perbaruiPreviewSurat();
+        ambilDataWarga();
+        muatRiwayatSurat();
+    }
+
+    window.onload = inisialisasiHalaman;
+</script>
+</body>
+</html>
