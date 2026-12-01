@@ -242,12 +242,21 @@
         .kop-surat {
             text-align: center;
             border-bottom: 4px double #111111;
-            padding-bottom: 10px;
+            padding-bottom: 6px;
             margin-bottom: 18px;
         }
-        .kop-judul-1 { font-size: 16px; font-weight: bold; letter-spacing: 0.6px; text-transform: uppercase; }
-        .kop-judul-2 { font-size: 20px; font-weight: bold; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 2px; }
-        .kop-sub { font-size: 12.5px; margin-top: 3px; color: #222; }
+        .kop-judul-1 { font-size: 16.5px; font-weight: bold; letter-spacing: 0.6px; text-transform: uppercase; }
+        .kop-judul-2 { font-size: 13.5px; font-weight: normal; letter-spacing: 0.4px; text-transform: uppercase; margin-top: 4px; }
+        .kop-sub-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            font-size: 12.5px;
+            margin-top: 8px;
+            color: #111111;
+            text-align: left;
+        }
         .surat-title {
             text-align: center;
             margin: 16px 0 18px 0;
@@ -458,17 +467,29 @@
 
                 <!-- Pengaturan Kop Surat & URL Verifikasi -->
                 <div id="boxPengaturanKop" class="d-none" style="padding:12px; border:1px dashed var(--border-color); border-radius:12px; margin-bottom:14px; background:var(--input-bg);">
-                    <div class="form-group">
-                        <label for="kopJudulRw">Nama Wilayah RW (Kop Surat)</label>
-                        <input type="text" id="kopJudulRw" value="RUKUN WARGA JAMARAS" oninput="simpanPengaturanKop()">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="kopNomorRw">Nomor RW</label>
+                            <input type="text" id="kopNomorRw" value="02" placeholder="02" oninput="simpanPengaturanKop(); isiNomorSuratOtomatis();">
+                        </div>
+                        <div class="form-group">
+                            <label for="kopTelp">No. Telp Sekretariat</label>
+                            <input type="text" id="kopTelp" placeholder="08xxxxxxxxxx" oninput="simpanPengaturanKop()">
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="kopWilayah">Kelurahan / Kecamatan / Kota</label>
-                        <input type="text" id="kopWilayah" placeholder="Misal: Kel. Jatiendah Kec. Cilengkrang Kab. Bandung" oninput="simpanPengaturanKop()">
+                        <input type="text" id="kopWilayah" value="Kelurahan Jatihandap Kecamatan Mandalajati Kota Bandung" oninput="simpanPengaturanKop()">
                     </div>
-                    <div class="form-group">
-                        <label for="kopAlamat">Alamat Sekretariat</label>
-                        <input type="text" id="kopAlamat" value="Sekretariat RW Jamaras" oninput="simpanPengaturanKop()">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="kopAlamat">Alamat Sekretariat</label>
+                            <input type="text" id="kopAlamat" placeholder="Contoh: Jl. Jamaras..." oninput="simpanPengaturanKop()">
+                        </div>
+                        <div class="form-group">
+                            <label for="kopKota">Kota (Tanggal TTD)</label>
+                            <input type="text" id="kopKota" value="Bandung" oninput="simpanPengaturanKop()">
+                        </div>
                     </div>
                     <div class="form-group" style="margin-bottom:0;">
                         <label for="urlVerifikasiBase">URL Publik Halaman Verifikasi (untuk QR Code)</label>
@@ -578,18 +599,21 @@
                 <div class="preview-scroll">
                     <div id="a4LetterPaper" class="a4-paper">
                         <div class="kop-surat">
-                            <div class="kop-judul-1" id="prevKopBaris1">PEMERINTAH WILAYAH RT 01 / RW JAMARAS</div>
-                            <div class="kop-judul-2" id="prevKopBaris2">RUKUN WARGA JAMARAS</div>
-                            <div class="kop-sub" id="prevKopBaris3">Sekretariat RW Jamaras</div>
+                            <div class="kop-judul-1" id="prevKopBaris1">RUKUN TETANGGA : 05 &nbsp;&nbsp;&nbsp; RUKUN WARGA : 02</div>
+                            <div class="kop-judul-2" id="prevKopBaris2">KELURAHAN JATIHANDAP KECAMATAN MANDALAJATI KOTA BANDUNG</div>
+                            <div class="kop-sub-row">
+                                <div id="prevKopSekretariat">Sekretariat : -</div>
+                                <div id="prevKopTelp" style="white-space:nowrap;">Telp. -</div>
+                            </div>
                         </div>
 
                         <div class="surat-title">
                             <h2>SURAT PENGANTAR</h2>
-                            <div class="nomor">Nomor : <span id="prevNomorSurat">001/SP-RT01/RW-JAMARAS/XII/2026</span></div>
+                            <div class="nomor">No. <span id="prevNomorSurat">001/RT 05/RW 02/2026</span></div>
                         </div>
 
                         <p style="text-align:justify; margin:0 0 10px 0;">
-                            Yang bertanda tangan di bawah ini, <span id="prevJabatanPembuka">Ketua RT 01 RW Jamaras</span>, dengan ini menerangkan bahwa:
+                            <span id="prevPembukaSurat">Pengurus RT 05 RW 02 Kelurahan Jatihandap Kecamatan Mandalajati Kota Bandung</span>, dengan ini menerangkan bahwa :
                         </p>
 
                         <table class="bio-table">
@@ -840,9 +864,11 @@
     function muatPengaturanKop() {
         try {
             const cfg = JSON.parse(localStorage.getItem('surat_kop_config_rw') || '{}');
-            if (cfg.kopJudulRw) document.getElementById('kopJudulRw').value = cfg.kopJudulRw;
-            if (cfg.kopWilayah !== undefined) document.getElementById('kopWilayah').value = cfg.kopWilayah;
-            if (cfg.kopAlamat) document.getElementById('kopAlamat').value = cfg.kopAlamat;
+            if (cfg.kopNomorRw) document.getElementById('kopNomorRw').value = cfg.kopNomorRw;
+            if (cfg.kopTelp !== undefined) document.getElementById('kopTelp').value = cfg.kopTelp;
+            if (cfg.kopWilayah) document.getElementById('kopWilayah').value = cfg.kopWilayah;
+            if (cfg.kopAlamat !== undefined) document.getElementById('kopAlamat').value = cfg.kopAlamat;
+            if (cfg.kopKota) document.getElementById('kopKota').value = cfg.kopKota;
             document.getElementById('urlVerifikasiBase').value = cfg.urlVerifikasiBase || getDefaultVerifikasiUrl();
         } catch (_) {
             document.getElementById('urlVerifikasiBase').value = getDefaultVerifikasiUrl();
@@ -851,9 +877,11 @@
 
     function simpanPengaturanKop() {
         const cfg = {
-            kopJudulRw: document.getElementById('kopJudulRw').value.trim() || 'RUKUN WARGA JAMARAS',
-            kopWilayah: document.getElementById('kopWilayah').value.trim(),
-            kopAlamat: document.getElementById('kopAlamat').value.trim() || 'Sekretariat RW Jamaras',
+            kopNomorRw: document.getElementById('kopNomorRw').value.trim() || '02',
+            kopTelp: document.getElementById('kopTelp').value.trim(),
+            kopWilayah: document.getElementById('kopWilayah').value.trim() || 'Kelurahan Jatihandap Kecamatan Mandalajati Kota Bandung',
+            kopAlamat: document.getElementById('kopAlamat').value.trim(),
+            kopKota: document.getElementById('kopKota').value.trim() || 'Bandung',
             urlVerifikasiBase: document.getElementById('urlVerifikasiBase').value.trim() || getDefaultVerifikasiUrl()
         };
         localStorage.setItem('surat_kop_config_rw', JSON.stringify(cfg));
@@ -980,10 +1008,11 @@
         document.getElementById('pekerjaanWarga').value = w.pekerjaan || '';
 
         const rtKode = (w.rt_scope || `RT_${rtAktif}`).replace('RT_', '');
+        const rwKode = (document.getElementById('kopNomorRw').value.trim() || '02').padStart(2, '0');
         const noRumahTxt = (w.no_rumah && w.no_rumah !== '-') ? `, No. Rumah ${w.no_rumah}` : '';
         const kopWilayah = document.getElementById('kopWilayah').value.trim();
         const wilayahSuffix = kopWilayah ? `, ${kopWilayah}` : '';
-        document.getElementById('alamatWarga').value = w.alamat || `Jamaras RT ${rtKode} / RW Jamaras${noRumahTxt}${wilayahSuffix}`;
+        document.getElementById('alamatWarga').value = w.alamat || `Kp. Jamaras RT ${rtKode} / RW ${rwKode}${noRumahTxt}${wilayahSuffix}`;
 
         if (/^\d{2}$/.test(rtKode)) {
             document.getElementById('rtNomorSurat').value = rtKode;
@@ -1015,9 +1044,9 @@
         const tglVal = document.getElementById('tanggalSurat').value || new Date().toISOString().split('T')[0];
         const parts = tglVal.split('-');
         const tahun = parts[0] || String(new Date().getFullYear());
-        const bulan = parseInt(parts[1] || String(new Date().getMonth() + 1), 10);
         const peran = document.getElementById('penandatanganPeran').value;
         const rt = document.getElementById('rtNomorSurat').value;
+        const rw = (document.getElementById('kopNomorRw').value.trim() || '02').padStart(2, '0');
 
         let urutan = 1;
         try {
@@ -1026,8 +1055,9 @@
         } catch (_) {}
 
         const seqStr = String(urutan).padStart(3, '0');
-        const unitTag = peran === 'RW' ? 'SP-RW/JAMARAS' : `SP-RT${rt}/RW-JAMARAS`;
-        document.getElementById('nomorSurat').value = `${seqStr}/${unitTag}/${keRomawi(bulan)}/${tahun}`;
+        document.getElementById('nomorSurat').value = peran === 'RW'
+            ? `${seqStr}/RW ${rw}/${tahun}`
+            : `${seqStr}/RT ${rt}/RW ${rw}/${tahun}`;
         perbaruiPreviewSurat();
     }
 
@@ -1062,27 +1092,33 @@
     function getJabatanPenandatangan() {
         const peran = document.getElementById('penandatanganPeran').value;
         const rt = document.getElementById('rtNomorSurat').value;
-        return peran === 'RW' ? 'Ketua RW Jamaras' : `Ketua RT ${rt}`;
+        const rw = (document.getElementById('kopNomorRw').value.trim() || '02').padStart(2, '0');
+        return peran === 'RW' ? `Ketua RW ${rw}` : `Ketua RT ${rt}`;
     }
 
     function perbaruiPreviewSurat() {
-        const kopRw = document.getElementById('kopJudulRw').value.trim() || 'RUKUN WARGA JAMARAS';
-        const kopWilayah = document.getElementById('kopWilayah').value.trim();
-        const kopAlamat = document.getElementById('kopAlamat').value.trim() || 'Sekretariat RW Jamaras';
+        const rw = (document.getElementById('kopNomorRw').value.trim() || '02').padStart(2, '0');
+        const kopWilayah = document.getElementById('kopWilayah').value.trim() || 'Kelurahan Jatihandap Kecamatan Mandalajati Kota Bandung';
+        const kopAlamat = document.getElementById('kopAlamat').value.trim() || '.........................................';
+        const kopTelp = document.getElementById('kopTelp').value.trim() || '........................';
+        const kopKota = document.getElementById('kopKota').value.trim() || 'Bandung';
 
         const peran = document.getElementById('penandatanganPeran').value;
         const rt = document.getElementById('rtNomorSurat').value;
 
-        document.getElementById('prevKopBaris1').innerText = peran === 'RW'
-            ? `PEMERINTAH WILAYAH ${kopRw.toUpperCase()}`
-            : `PENGURUS RUKUN TETANGGA ${rt} / ${kopRw.toUpperCase()}`;
-        document.getElementById('prevKopBaris2').innerText = kopRw.toUpperCase();
-        document.getElementById('prevKopBaris3').innerText = kopWilayah ? `${kopAlamat} • ${kopWilayah}` : kopAlamat;
+        document.getElementById('prevKopBaris1').innerHTML = peran === 'RW'
+            ? `RUKUN WARGA : ${escapeHtml(rw)} &nbsp;&nbsp; (RW JAMARAS)`
+            : `RUKUN TETANGGA : ${escapeHtml(rt)} &nbsp;&nbsp;&nbsp; RUKUN WARGA : ${escapeHtml(rw)}`;
+        document.getElementById('prevKopBaris2').innerText = kopWilayah.toUpperCase();
+        document.getElementById('prevKopSekretariat').innerText = `Sekretariat : ${kopAlamat}`;
+        document.getElementById('prevKopTelp').innerText = `Telp. ${kopTelp}`;
 
         document.getElementById('prevNomorSurat').innerText = document.getElementById('nomorSurat').value.trim() || '-';
 
         const jabatan = getJabatanPenandatangan();
-        document.getElementById('prevJabatanPembuka').innerText = peran === 'RW' ? jabatan : `${jabatan} RW Jamaras`;
+        document.getElementById('prevPembukaSurat').innerText = peran === 'RW'
+            ? `Pengurus RW ${rw} ${kopWilayah}`
+            : `Pengurus RT ${rt} RW ${rw} ${kopWilayah}`;
         document.getElementById('prevJabatanTtd').innerText = jabatan;
 
         document.getElementById('prevNamaWarga').innerText = document.getElementById('namaWarga').value.trim() || '-';
@@ -1100,7 +1136,7 @@
         elKet.style.display = ketTambahan ? 'block' : 'none';
 
         const tglStr = document.getElementById('tanggalSurat').value;
-        document.getElementById('prevTanggalTempat').innerText = `Jamaras, ${formatTanggalIndo(tglStr) || '-'}`;
+        document.getElementById('prevTanggalTempat').innerText = `${kopKota}, ${formatTanggalIndo(tglStr) || '-'}`;
         document.getElementById('prevNamaPenandatangan').innerText = document.getElementById('namaPenandatangan').value.trim() || '( Nama Penandatangan )';
     }
 
@@ -1463,9 +1499,10 @@
     function bangunDokumenMhtmlWord() {
         const kopBaris1 = escapeHtml(document.getElementById('prevKopBaris1').innerText);
         const kopBaris2 = escapeHtml(document.getElementById('prevKopBaris2').innerText);
-        const kopBaris3 = escapeHtml(document.getElementById('prevKopBaris3').innerText);
+        const kopSekretariat = escapeHtml(document.getElementById('prevKopSekretariat').innerText);
+        const kopTelp = escapeHtml(document.getElementById('prevKopTelp').innerText);
         const nomor = escapeHtml(document.getElementById('prevNomorSurat').innerText);
-        const jabPembuka = escapeHtml(document.getElementById('prevJabatanPembuka').innerText);
+        const pembukaSurat = escapeHtml(document.getElementById('prevPembukaSurat').innerText);
         const nama = escapeHtml(document.getElementById('prevNamaWarga').innerText);
         const nik = escapeHtml(document.getElementById('prevNikWarga').innerText);
         const ttl = escapeHtml(document.getElementById('prevTtlWarga').innerText);
@@ -1501,16 +1538,21 @@ table.bio td { padding: 3px 4px; vertical-align: top; font-size: 12pt; }
 </head>
 <body>
 <div class="WordSection1">
-  <div style="text-align:center; border-bottom:3px double #000000; padding-bottom:8px; margin-bottom:14px;">
+  <div style="text-align:center; border-bottom:3px double #000000; padding-bottom:6px; margin-bottom:14px;">
     <div style="font-size:13pt; font-weight:bold;">${kopBaris1}</div>
-    <div style="font-size:15pt; font-weight:bold;">${kopBaris2}</div>
-    <div style="font-size:10.5pt;">${kopBaris3}</div>
+    <div style="font-size:11pt; margin-top:3px;">${kopBaris2}</div>
+    <table style="width:100%; border-collapse:collapse; margin-top:6px; font-size:10pt;">
+      <tr>
+        <td style="text-align:left;">${kopSekretariat}</td>
+        <td style="text-align:right; white-space:nowrap;">${kopTelp}</td>
+      </tr>
+    </table>
   </div>
   <div style="text-align:center; margin:12px 0 16px 0;">
     <div style="font-size:13.5pt; font-weight:bold; text-decoration:underline;">SURAT PENGANTAR</div>
-    <div style="font-size:11.5pt;">Nomor : ${nomor}</div>
+    <div style="font-size:11.5pt;">No. ${nomor}</div>
   </div>
-  <p style="text-align:justify;">Yang bertanda tangan di bawah ini, ${jabPembuka}, dengan ini menerangkan bahwa:</p>
+  <p style="text-align:justify;">${pembukaSurat}, dengan ini menerangkan bahwa :</p>
   <table class="bio" style="width:100%; border-collapse:collapse; margin-left:12px;">
     <tr><td style="width:185px;">Nama Lengkap</td><td style="width:16px;">:</td><td><b>${nama}</b></td></tr>
     <tr><td>NIK</td><td>:</td><td>${nik}</td></tr>
