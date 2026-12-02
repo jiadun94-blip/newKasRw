@@ -753,10 +753,11 @@
                         <th>Wilayah</th>
                         <th>Hubungan</th>
                         <th class="col-desktop-only">Keterangan / Usia</th>
+                        <th style="text-align:center; width:72px;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="tabelWarga">
-                    <tr><td colspan="4" class="empty-state">Memuat data...</td></tr>
+                    <tr><td colspan="5" class="empty-state">Memuat data...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -779,6 +780,48 @@
     <button class="nav-item" id="tabSurat" onclick="window.location.href='surat-pengantar.html?from=rt&rt=' + encodeURIComponent(currentRT)">
         <span>📄</span> Surat
     </button>
+</div>
+
+<!-- Modal Edit Data KK & Warga -->
+<div id="modalEditKk" class="modal" style="overflow-y:auto;">
+    <div class="modal-content" style="max-width: 540px;">
+        <div class="modal-header">
+            <h3>✏️ Edit Data KK &amp; Anggota Keluarga</h3>
+            <span class="close-modal" onclick="tutupModalEditKk()">&times;</span>
+        </div>
+        <div class="modal-scroll-box" style="max-height: 65vh;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="editKkNoKk">No. Kartu Keluarga (16 Digit)</label>
+                    <input type="text" id="editKkNoKk" inputmode="numeric" maxlength="16" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                </div>
+                <div class="form-group">
+                    <label for="editKkNoRumah">No. Rumah</label>
+                    <input type="text" id="editKkNoRumah" placeholder="-">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="editKkStatus">Status Kependudukan</label>
+                <select id="editKkStatus">
+                    <option value="Asli (Menetap)">Warga Asli (Menetap)</option>
+                    <option value="Kontrak / Kos">Sementara / Ngontrak / Kos</option>
+                    <option value="KK Sini (Tinggal Luar)">KK Sini (Tinggal di Luar)</option>
+                </select>
+            </div>
+
+            <div style="font-size: 11px; font-weight: 700; color: var(--blue); text-transform: uppercase; margin: 10px 0 8px 0;">
+                Daftar Anggota Keluarga
+            </div>
+            <div id="editKkAnggotaContainer"></div>
+            <button type="button" class="btn-add-extra" onclick="tambahBarisEditAnggota()">
+                + Tambah Anggota di KK Ini
+            </button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+            <button type="button" class="btn-popup" style="margin-top:0;" onclick="tutupModalEditKk()">Batal</button>
+            <button type="button" class="btn-simpan" id="btnSimpanEditKk" style="padding: 12px;" onclick="simpanEditKk()">💾 Simpan Perubahan</button>
+        </div>
+    </div>
 </div>
 
 <!-- Modal Riwayat -->
@@ -1460,7 +1503,9 @@ Format JSON wajib:
     function tutupModal() { document.getElementById('modalFinansial').style.display = "none"; }
     window.onclick = function(event) {
         const modal = document.getElementById('modalFinansial');
+        const modalEdit = document.getElementById('modalEditKk');
         if (event.target == modal) modal.style.display = "none";
+        if (event.target == modalEdit) modalEdit.style.display = "none";
     }
 
     async function loadHistoriRT() {
@@ -1647,7 +1692,17 @@ Format JSON wajib:
             renderTabelWarga(); 
             const dlWarga = document.getElementById('listWargaTx');
             dlWarga.innerHTML = '';
-            data.forEach(w => { dlWarga.innerHTML += `<option value="${w.nama_lengkap}">`; });
+            const kepalaKeluargaList = Array.from(new Set(
+                data
+                    .filter(w => w.hubungan_keluarga === 'Kepala Keluarga' && (w.nama_lengkap || '').trim())
+                    .map(w => w.nama_lengkap.trim())
+            )).sort((a, b) => a.localeCompare(b, 'id-ID'));
+
+            kepalaKeluargaList.forEach(nama => {
+                const opt = document.createElement('option');
+                opt.value = nama;
+                dlWarga.appendChild(opt);
+            });
         }
     }
 
@@ -1771,7 +1826,7 @@ Format JSON wajib:
         });
 
         if (dataTampil.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" class="empty-state">Tidak ada data ditemukan.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Tidak ada data ditemukan.</td></tr>`;
             if (pagBar) pagBar.classList.add('d-none');
             return;
         }
@@ -1804,6 +1859,7 @@ Format JSON wajib:
         });
 
         let html = '';
+        window._kkHalamanEditMap = [];
         kkHalamanIni.forEach((kkKey, idx) => {
             const anggota = (grupMap.get(kkKey) || []).slice().sort((a, b) => {
                 const diff = urutanHubungan(a.hubungan_keluarga) - urutanHubungan(b.hubungan_keluarga);
@@ -1811,6 +1867,8 @@ Format JSON wajib:
                 return String(a.tanggal_lahir || '').localeCompare(String(b.tanggal_lahir || ''));
             });
             if (anggota.length === 0) return;
+
+            window._kkHalamanEditMap[idx] = anggota;
 
             const kepala = anggota[0];
             const anakBuah = anggota.slice(1);
@@ -1835,6 +1893,9 @@ Format JSON wajib:
                     <td><span style="font-weight:700; color:var(--blue); font-size:11px;">${wilayah}</span></td>
                     <td><span style="font-size:11px; color:var(--accent); font-weight:700;">${escapeHtmlTabel(kepala.hubungan_keluarga)}</span></td>
                     <td class="col-desktop-only">${renderBarisKeteranganDesktop(kepala)}</td>
+                    <td style="text-align:center;">
+                        <button type="button" class="btn-page" style="padding:5px 8px; font-size:10px; border-color:var(--blue); color:var(--blue);" onclick="event.stopPropagation(); bukaModalEditKk(${idx})">✏️ Edit</button>
+                    </td>
                 </tr>
             `;
 
@@ -1851,6 +1912,9 @@ Format JSON wajib:
                         <td><span style="font-weight:700; color:var(--blue); font-size:11px;">${mWilayah}</span></td>
                         <td><span style="font-size:11px; color:var(--text-muted); font-weight:700;">${escapeHtmlTabel(m.hubungan_keluarga)}</span></td>
                         <td class="col-desktop-only">${renderBarisKeteranganDesktop(m)}</td>
+                        <td style="text-align:center;">
+                            <button type="button" class="btn-page" style="padding:4px 7px; font-size:10px;" onclick="event.stopPropagation(); bukaModalEditKk(${idx}, ${Number(m.id) || 0})">✏️</button>
+                        </td>
                     </tr>
                 `;
             });
@@ -1863,6 +1927,172 @@ Format JSON wajib:
             document.getElementById('infoHalamanWargaRt').innerText = `Hal ${halamanWargaRt} / ${totalHalaman} (${totalKk} KK)`;
             document.getElementById('btnPrevWargaRt').disabled = (halamanWargaRt <= 1);
             document.getElementById('btnNextWargaRt').disabled = (halamanWargaRt >= totalHalaman);
+        }
+    }
+
+    let editKkDeletedIds = [];
+
+    function tambahBarisEditAnggota(m = {}, focusHighlight = false) {
+        const container = document.getElementById('editKkAnggotaContainer');
+        const idx = container.children.length + 1;
+        const card = document.createElement('div');
+        card.className = 'extra-member-card';
+        if (m.id) card.setAttribute('data-member-id', String(m.id));
+        if (focusHighlight) card.style.borderColor = 'var(--blue)';
+
+        const nikVal = escapeHtmlTabel(String(m.nik || '').replace(/\D/g, '').slice(0, 16));
+        const namaVal = escapeHtmlTabel(m.nama_lengkap || '');
+        const tglVal = escapeHtmlTabel(formatTanggalIso(m.tanggal_lahir) || '');
+        const hubVal = m.hubungan_keluarga || (idx === 1 ? 'Kepala Keluarga' : 'Anak');
+
+        card.innerHTML = `
+            <div class="extra-member-header">
+                <span class="edit-member-title">Anggota #${idx}</span>
+                <button type="button" class="btn-remove-extra" onclick="hapusBarisEditAnggota(this)">🗑️ Hapus</button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>NIK Anggota</label>
+                    <input type="text" inputmode="numeric" maxlength="16" class="edit-nik" value="${nikVal}" placeholder="16 Digit NIK" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                </div>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" class="edit-nama" value="${namaVal}" placeholder="Nama Lengkap">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Tanggal Lahir</label>
+                    <input type="date" class="edit-tgl" value="${tglVal}">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Hubungan Keluarga</label>
+                    <select class="edit-hub">${buatHtmlOpsiHubungan(hubVal)}</select>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    }
+
+    function hapusBarisEditAnggota(btn) {
+        const container = document.getElementById('editKkAnggotaContainer');
+        if (container.children.length <= 1 && !confirm("Ini anggota terakhir di KK ini. Yakin ingin menghapus?")) {
+            return;
+        }
+        const card = btn.closest('.extra-member-card');
+        const memberId = card?.getAttribute('data-member-id');
+        if (memberId) {
+            if (!confirm("Hapus anggota ini dari KK? Perubahan akan disimpan saat Anda klik Simpan Perubahan.")) return;
+            editKkDeletedIds.push(Number(memberId));
+        }
+        card.remove();
+        Array.from(container.children).forEach((el, i) => {
+            const t = el.querySelector('.edit-member-title');
+            if (t) t.innerText = `Anggota #${i + 1}`;
+        });
+    }
+
+    function bukaModalEditKk(kkIdx, focusMemberId = 0) {
+        const anggota = (window._kkHalamanEditMap || [])[kkIdx];
+        if (!anggota || anggota.length === 0) return;
+
+        editKkDeletedIds = [];
+        const kepala = anggota[0];
+        document.getElementById('editKkNoKk').value = String(kepala.no_kk || '').replace(/\D/g, '').slice(0, 16);
+        document.getElementById('editKkNoRumah').value = (kepala.no_rumah && kepala.no_rumah !== '-') ? kepala.no_rumah : '';
+        document.getElementById('editKkStatus').value = kepala.status_tinggal || 'Asli (Menetap)';
+
+        const container = document.getElementById('editKkAnggotaContainer');
+        container.innerHTML = '';
+        anggota.forEach(m => {
+            tambahBarisEditAnggota(m, focusMemberId && Number(m.id) === Number(focusMemberId));
+        });
+
+        document.getElementById('modalEditKk').style.display = 'block';
+    }
+
+    function tutupModalEditKk() {
+        document.getElementById('modalEditKk').style.display = 'none';
+    }
+
+    async function simpanEditKk() {
+        const rtScope = `RT_${currentRT}`;
+        const noKk = document.getElementById('editKkNoKk').value.replace(/\D/g, '');
+        const noRumah = document.getElementById('editKkNoRumah').value.trim() || '-';
+        const statusTinggal = document.getElementById('editKkStatus').value;
+
+        if (!noKk || noKk.length !== 16) {
+            alert("⚠️ No. Kartu Keluarga wajib diisi tepat 16 digit angka!");
+            document.getElementById('editKkNoKk').focus();
+            return;
+        }
+
+        const cards = Array.from(document.querySelectorAll('#editKkAnggotaContainer .extra-member-card'));
+        const updates = [];
+        const inserts = [];
+
+        for (let i = 0; i < cards.length; i++) {
+            const c = cards[i];
+            const memberId = c.getAttribute('data-member-id');
+            const nik = c.querySelector('.edit-nik').value.replace(/\D/g, '');
+            const nama = c.querySelector('.edit-nama').value.trim();
+            const tgl = c.querySelector('.edit-tgl').value;
+            const hub = c.querySelector('.edit-hub').value;
+
+            if (!nik || nik.length !== 16) {
+                alert(`⚠️ NIK Anggota #${i + 1} wajib diisi tepat 16 digit angka!`);
+                c.querySelector('.edit-nik').focus();
+                return;
+            }
+            if (!nama || !tgl) {
+                alert(`⚠️ Nama Lengkap dan Tanggal Lahir Anggota #${i + 1} wajib diisi!`);
+                return;
+            }
+
+            const payload = {
+                rt_scope: rtScope,
+                no_kk: noKk,
+                no_rumah: noRumah,
+                status_tinggal: statusTinggal,
+                nik: nik,
+                nama_lengkap: nama,
+                tanggal_lahir: tgl,
+                hubungan_keluarga: hub
+            };
+
+            if (memberId) {
+                updates.push({ id: Number(memberId), payload });
+            } else {
+                inserts.push(payload);
+            }
+        }
+
+        const btn = document.getElementById('btnSimpanEditKk');
+        btn.disabled = true;
+        btn.innerText = "⏳ Menyimpan...";
+
+        try {
+            for (const u of updates) {
+                const { error } = await _sb.from('warga').update(u.payload).eq('id', u.id);
+                if (error) throw new Error(error.message);
+            }
+            if (inserts.length > 0) {
+                const { error } = await _sb.from('warga').insert(inserts);
+                if (error) throw new Error(error.message);
+            }
+            if (editKkDeletedIds.length > 0) {
+                const { error } = await _sb.from('warga').delete().in('id', editKkDeletedIds);
+                if (error) throw new Error(error.message);
+            }
+
+            tutupModalEditKk();
+            alert("✅ Data KK & anggota keluarga berhasil diperbarui!");
+            await ambilDataWargaDb();
+        } catch (err) {
+            alert("❌ Gagal memperbarui data: " + (err.message || err));
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "💾 Simpan Perubahan";
         }
     }
 
