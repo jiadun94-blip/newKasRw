@@ -1,9 +1,11 @@
-const CACHE_NAME = 'kas-jamaras-v7';
+const CACHE_NAME = 'kas-jamaras-v8';
 const assetsToCache = [
   './index.html',
   './dashboard-warga.html',
   './dashboard-rt.html',
-  './dashboard-rw.html'
+  './dashboard-rw.html',
+  './surat-pengantar.html',
+  './verifikasi-surat.html'
 ];
 
 self.addEventListener('install', (event) => {

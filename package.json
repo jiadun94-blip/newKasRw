@@ -1,0 +1,25 @@
+{
+  "name": "kas-rw-jamaras",
+  "version": "1.0.0",
+  "description": "Kas RW Jamaras - Sistem Keuangan & Warga",
+  "main": "index.html",
+  "scripts": {
+    "build:web": "node scripts/build-web.js"
+  },
+  "keywords": [
+    "kas-rw",
+    "capacitor",
+    "pwa"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "^8.4.0",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.11"
+  }
+}
