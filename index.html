@@ -237,7 +237,7 @@
             btn.disabled = false; btn.innerText = "MASUK SYSTEM";
             return;
         }
-        alihkanHalamanSesuaiRole(authData.user.email, authData.user.id);
+        alihkanHalamanSesuaiRole(authData.user.email, authData.user.id, authData.user.app_metadata?.role);
     }
 
     // ROMBAK TOTAL DAFTAR: MENGGUNAKAN JALUR USER METADATA (DATA PASTI TEMBUS KE SERVER)
@@ -319,31 +319,36 @@
         }
     }
 
-    async function alihkanHalamanSesuaiRole(email, userId) {
+    async function alihkanHalamanSesuaiRole(email, userId, appRole = '') {
         const uEmail = email.toLowerCase();
-        const emailRW = ['hadiatpermana@gmail.com', 'energyofjamaras@gmail.com', 'hendra.hons0067@gmail.com'];
-        
-        if (emailRW.includes(uEmail)) { window.location.href = "dashboard-rw.html"; return; }
+        const role = String(appRole).trim().toLowerCase().replace(/[\s-]+/g, '_');
+        const roleRw = ['admin_rw', 'bendahara_rw', 'sekretaris_rw', 'sekertaris_rw', 'ketua_rw'];
+        const emailRW = ['hadiatpermana@gmail.com', 'energyofjamaras@gmail.com', 'hendra.hons0067@gmail.com', 'hendra.hens0067@gmail.com'];
+
+        if (roleRw.includes(role) || emailRW.includes(uEmail)) {
+            window.location.href = "dashboard-rw.html";
+            return;
+        }
 
         const { data: profile } = await _sb.from('profiles').select('*').eq('id', userId).single();
         if (profile) {
-            if (profile.role === 'admin_rw') { window.location.href = "dashboard-rw.html"; }
-            else if (profile.role === 'admin_rt') { 
+            if (profile.role === 'admin_rw' || role === 'admin_rw') { window.location.href = "dashboard-rw.html"; }
+            else if (profile.role === 'admin_rt' || role === 'admin_rt') {
                 let cleanRt = profile.scope_rt ? profile.scope_rt.replace('RT_', '') : '01';
-                window.location.href = `dashboard-rt.html?rt=${cleanRt}`; 
+                window.location.href = `dashboard-rt.html?rt=${cleanRt}`;
             }
             else { window.location.href = "dashboard-warga.html"; }
         } else {
             let rtDef = '01';
             if (uEmail === 'kokomk1107@gmail.com') rtDef = '05';
-            if (uEmail === 'lm680581@gmail.com') rtDef = '07';
+            if (['lm680581@gmail.com', 'lm580581@gmail.com'].includes(uEmail)) rtDef = '07';
             window.location.href = `dashboard-rt.html?rt=${rtDef}`;
         }
     }
 
     async function cekSesiAktif() {
         const { data: { session } } = await _sb.auth.getSession();
-        if (session) { alihkanHalamanSesuaiRole(session.user.email, session.user.id); }
+        if (session) { alihkanHalamanSesuaiRole(session.user.email, session.user.id, session.user.app_metadata?.role); }
     }
 
     window.onload = function() { cekSesiAktif(); };
