@@ -360,7 +360,8 @@
         </div>
         <div class="header-actions">
             <button type="button" class="btn-ui" onclick="kembaliKeDashboard()">⬅ Kembali</button>
-            <button type="button" class="btn-ui" id="btnTema" onclick="toggleTema()">🌓 Tema</button>
+            <button type="button" class="btn-ui"
+                onclick="window.location.href='settings.html?from=surat&mode=' + encodeURIComponent(modeSumber) + '&rt=' + encodeURIComponent(rtAktif)">Pengaturan</button>
         </div>
     </header>
 
@@ -715,7 +716,7 @@
 
     let modeSumber = 'rw'; // 'rw' atau 'rt'
     let rtAktif = '01';
-    let userEmailAktif = '';
+    let userIdAktif = '';
     let semuaWarga = [];
     let wargaTersaring = [];
     let currentKodeVerifikasi = '';
@@ -845,7 +846,7 @@
     // ==========================================
     function inisialisasiTema() {
         const key = modeSumber === 'rt' ? 'theme_rt' : 'theme_rw';
-        const saved = localStorage.getItem(key) || 'light';
+        const saved = localStorage.getItem('theme_app') || localStorage.getItem(key) || 'light';
         document.body.classList.toggle('dark-theme', saved === 'dark');
     }
 
@@ -853,6 +854,7 @@
         const isDark = document.body.classList.toggle('dark-theme');
         const key = modeSumber === 'rt' ? 'theme_rt' : 'theme_rw';
         localStorage.setItem(key, isDark ? 'dark' : 'light');
+        localStorage.setItem('theme_app', isDark ? 'dark' : 'light');
     }
 
     function kembaliKeDashboard() {
@@ -1305,7 +1307,7 @@
                 jabatan_penandatangan: jabatanPenandatangan,
                 nama_penandatangan: namaPenandatangan,
                 status: 'sah',
-                created_by: userEmailAktif || null
+                created_by: userIdAktif || null
             };
 
             simpanRiwayatLokal(record, verifikasiUrl);
@@ -1797,7 +1799,13 @@ table.bio td { padding: 3px 4px; vertical-align: top; font-size: 12pt; }
             window.location.href = 'index.html';
             return;
         }
-        userEmailAktif = session.user.email || '';
+        const rolePenerbit = session.user.app_metadata?.role;
+        if (!['admin_rw', 'admin_rt'].includes(rolePenerbit)) {
+            alert('Akun ini belum memiliki hak untuk menerbitkan surat. Hubungi admin RW untuk mengatur peran penerbit di Supabase.');
+            window.location.href = 'index.html';
+            return;
+        }
+        userIdAktif = session.user.id;
 
         muatPengaturanKop();
 

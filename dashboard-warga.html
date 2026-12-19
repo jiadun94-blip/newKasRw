@@ -168,7 +168,7 @@
             <p>Transparansi Keuangan Real-time</p>
         </div>
         <div class="header-actions">
-            <button class="btn-theme" id="btnToggleTheme" onclick="toggleTheme()" title="Ubah Tema Terang/Gelap">☀️</button>
+            <button class="btn-theme" onclick="window.location.href='settings.html?from=warga'">Pengaturan</button>
             <button class="btn-keluar" onclick="prosesKeluar()">Keluar</button>
         </div>
     </header>
@@ -301,11 +301,13 @@
         const newTheme = currentTheme === 'light' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('theme_warga', newTheme);
+        localStorage.setItem('theme_app', newTheme);
         updateThemeButton(newTheme);
     }
 
     function updateThemeButton(theme) {
         const btn = document.getElementById('btnToggleTheme');
+        if (!btn) return;
         btn.innerText = theme === 'light' ? '🌙' : '☀️';
     }
 

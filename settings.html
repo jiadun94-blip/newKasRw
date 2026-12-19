@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#191410">
+    <title>Pengaturan | Kas RW Jamaras</title>
+    <script>
+        (function () {
+            const theme = localStorage.getItem('theme_app')
+                || localStorage.getItem('theme_rw')
+                || localStorage.getItem('theme_rt')
+                || localStorage.getItem('theme_warga')
+                || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #191410;
+            --surface: #241d17;
+            --surface-raised: #2f2720;
+            --text: #f3efe6;
+            --muted: #aba296;
+            --border: #44392e;
+            --accent: #8eaf49;
+            --accent-contrast: #17200d;
+            --blue: #59a8dd;
+            --danger: #e35e5e;
+            --focus: #a6cf63;
+            --font: 'Plus Jakarta Sans', Arial, sans-serif;
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --page: #f4f6f7;
+            --surface: #ffffff;
+            --surface-raised: #edf1f2;
+            --text: #20302e;
+            --muted: #687875;
+            --border: #d7e0de;
+            --accent: #648a2d;
+            --accent-contrast: #ffffff;
+            --blue: #2679a9;
+            --danger: #b83b3b;
+            --focus: #426d18;
+        }
+
+        * { box-sizing: border-box; }
+        html, body { overflow-x: clip; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--page);
+            color: var(--text);
+            font-family: var(--font);
+            font-size: 15px;
+        }
+
+        button, input { font: inherit; }
+        button, a { -webkit-tap-highlight-color: transparent; }
+        :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+        .page {
+            width: min(100% - 32px, 760px);
+            margin: 0 auto;
+            padding: 28px 0 52px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .back-link {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .back-link:hover { color: var(--text); }
+        .brand {
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        h1 {
+            max-width: 100%;
+            margin: 0;
+            overflow-wrap: break-word;
+            font-size: clamp(30px, 7vw, 42px);
+            line-height: 1.12;
+            letter-spacing: -0.04em;
+        }
+
+        .intro {
+            margin: 10px 0 28px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .settings-section {
+            padding: 22px;
+            margin-top: 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+        }
+
+        .section-heading {
+            margin: 0 0 6px;
+            font-size: 17px;
+            line-height: 1.35;
+        }
+
+        .section-copy {
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .theme-options {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .theme-choice {
+            min-height: 48px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface-raised);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .theme-choice[aria-pressed="true"] {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--accent-contrast);
+        }
+
+        .key-label {
+            display: block;
+            margin-bottom: 7px;
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .key-input {
+            flex: 1;
+            min-width: 0;
+            min-height: 46px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--page);
+            color: var(--text);
+        }
+
+        .button {
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface-raised);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .button-primary {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: var(--accent-contrast);
+        }
+
+        .button-danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .button:hover { border-color: var(--accent); }
+        .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .feedback { min-height: 20px; margin: 9px 0 0; color: var(--accent); font-size: 12px; }
+        .feedback.error { color: var(--danger); }
+
+        .app-details {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 12px;
+            align-items: baseline;
+            padding: 10px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .app-details:first-of-type { border-top: 0; }
+        .detail-label { color: var(--muted); font-size: 12px; }
+        .detail-value { max-width: 100%; overflow-wrap: anywhere; text-align: right; font-size: 13px; font-weight: 700; }
+        .copyright { margin: 0; color: var(--text); font-size: 13px; line-height: 1.6; }
+        .copyright-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+        @media (max-width: 480px) {
+            .page { width: min(100% - 24px, 760px); padding-top: 18px; }
+            .topbar { margin-bottom: 25px; }
+            .settings-section { padding: 17px; }
+            .key-row { flex-direction: column; }
+            .key-row .button { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <nav class="topbar" aria-label="Navigasi pengaturan">
+            <a class="back-link" href="#" id="backLink">Kembali</a>
+            <span class="brand">KAS RW JAMARAS</span>
+        </nav>
+
+        <h1>Pengaturan aplikasi</h1>
+        <p class="intro">Atur tampilan dan pemindaian KK di perangkat ini.</p>
+
+        <section class="settings-section" aria-labelledby="themeHeading">
+            <h2 class="section-heading" id="themeHeading">Tampilan</h2>
+            <p class="section-copy">Pilihan tema berlaku untuk halaman aplikasi di perangkat ini.</p>
+            <div class="theme-options" role="group" aria-label="Pilih tema">
+                <button class="theme-choice" type="button" data-theme-choice="light" onclick="aturTema('light')">Terang</button>
+                <button class="theme-choice" type="button" data-theme-choice="dark" onclick="aturTema('dark')">Gelap</button>
+            </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="aiHeading">
+            <h2 class="section-heading" id="aiHeading">Pembacaan KK dengan Gemini</h2>
+            <p class="section-copy">Simpan key di setiap perangkat. Foto KK yang diproses dengan Gemini dikirim ke layanan Gemini untuk dibaca.</p>
+            <label class="key-label" for="geminiApiKey">Gemini API Key</label>
+            <div class="key-row">
+                <input class="key-input" id="geminiApiKey" type="password" autocomplete="off" placeholder="Tempel API Key di sini">
+                <button class="button" type="button" id="toggleKeyVisibility" onclick="ubahVisibilitasKey()">Tampilkan</button>
+            </div>
+            <div class="button-row">
+                <button class="button button-primary" type="button" onclick="simpanGeminiKey()">Simpan key</button>
+                <button class="button button-danger" type="button" onclick="hapusGeminiKey()">Hapus key</button>
+            </div>
+            <p class="feedback" id="keyFeedback" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="settings-section" aria-labelledby="appHeading">
+            <h2 class="section-heading" id="appHeading">Informasi aplikasi</h2>
+            <div class="app-details">
+                <span class="detail-label">Versi aplikasi</span>
+                <span class="detail-value" id="appVersion">Memuat versi...</span>
+            </div>
+            <div class="app-details">
+                <span class="detail-label">Aplikasi</span>
+                <span class="detail-value">Kas RW Jamaras</span>
+            </div>
+        </section>
+
+        <section class="settings-section" aria-labelledby="copyrightHeading">
+            <h2 class="section-heading" id="copyrightHeading">Hak cipta</h2>
+            <p class="copyright">Penulis dan pemegang hak cipta: Hadiat Permana.</p>
+            <p class="copyright-note">© 2026 Hadiat Permana. Dibuat untuk Kas RW Jamaras. Hak cipta dilindungi.</p>
+        </section>
+    </main>
+
+    <script>
+        const temaKeys = ['theme_app', 'theme_rw', 'theme_rt', 'theme_warga'];
+
+        function temaTersimpan() {
+            const params = new URLSearchParams(window.location.search);
+            const asal = params.get('from');
+            const keyLama = asal === 'rt'
+                ? 'theme_rt'
+                : asal === 'warga'
+                    ? 'theme_warga'
+                    : asal === 'surat' && params.get('mode') === 'rt'
+                        ? 'theme_rt'
+                        : 'theme_rw';
+            return localStorage.getItem('theme_app')
+                || localStorage.getItem(keyLama)
+                || localStorage.getItem('theme_rw')
+                || localStorage.getItem('theme_rt')
+                || localStorage.getItem('theme_warga')
+                || 'dark';
+        }
+
+        function aturTema(tema) {
+            if (tema !== 'light' && tema !== 'dark') return;
+            temaKeys.forEach(key => localStorage.setItem(key, tema));
+            document.documentElement.setAttribute('data-theme', tema);
+            document.querySelectorAll('[data-theme-choice]').forEach(button => {
+                button.setAttribute('aria-pressed', String(button.dataset.themeChoice === tema));
+            });
+        }
+
+        function setFeedback(pesan, isError = false) {
+            const feedback = document.getElementById('keyFeedback');
+            feedback.textContent = pesan;
+            feedback.classList.toggle('error', isError);
+        }
+
+        function muatGeminiKey() {
+            document.getElementById('geminiApiKey').value = localStorage.getItem('gemini_api_key_rw') || '';
+        }
+
+        function simpanGeminiKey() {
+            const input = document.getElementById('geminiApiKey');
+            const key = input.value.trim();
+            if (!key) {
+                setFeedback('Masukkan API Key terlebih dahulu.', true);
+                input.focus();
+                return;
+            }
+            localStorage.setItem('gemini_api_key_rw', key);
+            setFeedback('API Key tersimpan di perangkat ini.');
+        }
+
+        function hapusGeminiKey() {
+            localStorage.removeItem('gemini_api_key_rw');
+            document.getElementById('geminiApiKey').value = '';
+            setFeedback('API Key dihapus dari perangkat ini.');
+        }
+
+        function ubahVisibilitasKey() {
+            const input = document.getElementById('geminiApiKey');
+            const button = document.getElementById('toggleKeyVisibility');
+            const tampil = input.type === 'password';
+            input.type = tampil ? 'text' : 'password';
+            button.textContent = tampil ? 'Sembunyikan' : 'Tampilkan';
+        }
+
+        function aturTautanKembali() {
+            const params = new URLSearchParams(window.location.search);
+            const asal = params.get('from');
+            const rt = /^0?[1-7]$/.test(params.get('rt') || '') ? params.get('rt').padStart(2, '0') : '01';
+            const modeSurat = params.get('mode') === 'rt' ? 'rt' : 'rw';
+            const target = {
+                rw: 'dashboard-rw.html',
+                warga: 'dashboard-warga.html',
+                index: 'index.html'
+            };
+            let href = target[asal] || 'index.html';
+            if (asal === 'rt') href = `dashboard-rt.html?rt=${rt}`;
+            if (asal === 'surat') href = modeSurat === 'rt'
+                ? `surat-pengantar.html?from=rt&rt=${rt}`
+                : 'surat-pengantar.html?from=rw';
+            document.getElementById('backLink').href = href;
+        }
+
+        async function muatVersiAplikasi() {
+            const label = document.getElementById('appVersion');
+            try {
+                const response = await fetch('app-version.json', { cache: 'no-store' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const info = await response.json();
+                if (!info.version) throw new Error('Informasi versi tidak ditemukan.');
+                label.textContent = `v${info.version}`;
+            } catch (error) {
+                label.textContent = 'Tidak tersedia';
+                console.error('Gagal memuat versi aplikasi:', error);
+            }
+        }
+
+        aturTautanKembali();
+        aturTema(temaTersimpan());
+        muatGeminiKey();
+        muatVersiAplikasi();
+    </script>
+</body>
+</html>

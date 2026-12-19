@@ -1,6 +1,8 @@
 const CACHE_NAME = 'kas-jamaras-v8';
 const assetsToCache = [
   './index.html',
+  './settings.html',
+  './app-version.json',
   './dashboard-warga.html',
   './dashboard-rt.html',
   './dashboard-rw.html',

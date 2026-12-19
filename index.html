@@ -6,29 +6,61 @@
     <title>Kas RW Jamaras | Sistem Keuangan & Warga</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            const theme = localStorage.getItem('theme_app')
+                || localStorage.getItem('theme_rw')
+                || localStorage.getItem('theme_rt')
+                || localStorage.getItem('theme_warga')
+                || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <style>
         :root {
             --bg-dark: #121212;
             --card-dark: #1e1e1e;
             --accent: #72a339;
             --text-main: #e0e0e0;
+            --page-bg: var(--bg-dark);
+            --card-border: #333333;
+            --field-bg: #2d2d2d;
+            --field-border: #444444;
+            --label-text: #aaaaaa;
+            --footer-text: #777777;
             --danger: #ff7675;
             --blue: #3498db;
         }
 
+        html[data-theme="light"] {
+            --page-bg: #f3f5f4;
+            --card-dark: #ffffff;
+            --text-main: #20302e;
+            --card-border: #d7e0de;
+            --field-bg: #f4f6f5;
+            --field-border: #cbd6d3;
+            --label-text: #566763;
+            --footer-text: #687875;
+        }
+
         * { box-sizing: border-box; }
-        body { font-family: 'Roboto Condensed', sans-serif; background-color: var(--bg-dark); color: var(--text-main); margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        html, body { overflow-x: clip; }
+        body { font-family: 'Roboto Condensed', sans-serif; background-color: var(--page-bg); color: var(--text-main); margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
         .login-container { width: 100%; max-width: 420px; padding: 20px; }
-        .login-card { background-color: var(--card-dark); border: 1px solid #333; border-top: 5px solid var(--accent); border-radius: 12px; padding: 30px 25px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); transition: border-color 0.3s ease; }
+        .login-card { background-color: var(--card-dark); border: 1px solid var(--card-border); border-top: 5px solid var(--accent); border-radius: 12px; padding: 30px 25px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); transition: border-color 0.3s ease; }
         .login-card.register-mode { border-top-color: var(--blue); }
         .brand-section { text-align: center; margin-bottom: 25px; }
-        .brand-section h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 1px; color: #ffffff; }
+        .brand-section h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: 1px; color: var(--text-main); }
         .brand-section p { margin: 5px 0 0 0; font-size: 13px; color: var(--accent); font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px; }
+        .brand-tools { display: flex; justify-content: center; gap: 14px; margin-top: 10px; font-size: 12px; }
+        .brand-tools a { color: var(--blue); text-decoration: none; font-weight: 700; }
+        .brand-tools a:hover { text-decoration: underline; }
         .login-card.register-mode .brand-section p { color: var(--blue); }
         .form-group { margin-bottom: 16px; }
-        label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; color: #aaa; text-transform: uppercase; letter-spacing: 0.5px; }
-        input, select { width: 100%; padding: 12px; background-color: #2d2d2d; border: 1px solid #444; border-radius: 6px; color: #ffffff; font-family: inherit; font-size: 14px; transition: border-color 0.3s ease; }
-        input:focus, select:focus { outline: none; border-color: var(--accent); }
+        label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 6px; color: var(--label-text); text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select { width: 100%; padding: 12px; background-color: var(--field-bg); border: 1px solid var(--field-border); border-radius: 6px; color: var(--text-main); font-family: inherit; font-size: 14px; transition: border-color 0.3s ease; }
+        input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+        input:focus, select:focus { border-color: var(--accent); }
         .login-card.register-mode input:focus, .login-card.register-mode select:focus { border-color: var(--blue); }
         .btn-submit { width: 100%; padding: 14px; background-color: var(--accent); border: none; border-radius: 6px; color: #ffffff; font-family: inherit; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; margin-top: 10px; transition: background 0.2s ease; }
         .login-card.register-mode .btn-submit { background-color: var(--blue); }
@@ -41,7 +73,10 @@
         .box-error { background-color: rgba(255, 118, 117, 0.15); border: 1px solid var(--danger); color: var(--danger); }
         .box-success { background-color: rgba(114, 163, 57, 0.15); border: 1px solid var(--accent); color: var(--accent); }
         .d-none { display: none !important; }
-        .footer-text { text-align: center; font-size: 11px; color: #555; margin-top: 25px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .footer-text { text-align: center; font-size: 11px; color: var(--footer-text); margin-top: 25px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; }
+        }
     </style>
   <!-- Injeksi PWA Otomatis -->
  <link rel="manifest" href="manifest.json">
@@ -56,6 +91,10 @@
         <div class="brand-section">
             <h1>KAS RW JAMARAS</h1>
             <p id="brandSubText">Sistem Keuangan Digital</p>
+            <div class="brand-tools">
+                <span>Versi <b id="appVersion">memuat...</b></span>
+                <a href="settings.html?from=index">Pengaturan</a>
+            </div>
         </div>
 
         <div id="notificationBox" class="notification-box d-none"></div>
@@ -117,7 +156,7 @@
         </div>
 
         <div class="footer-text">
-            © 2026 RW Jamaras Digital Environment
+            © 2026 Hadiat Permana
         </div>
 
     </div>
@@ -308,6 +347,22 @@
     }
 
     window.onload = function() { cekSesiAktif(); };
+
+    async function muatVersiAplikasi() {
+        const label = document.getElementById('appVersion');
+        try {
+            const response = await fetch('app-version.json', { cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const info = await response.json();
+            if (!info.version) throw new Error('Informasi versi tidak ditemukan.');
+            label.textContent = `v${info.version}`;
+        } catch (error) {
+            label.textContent = 'tidak tersedia';
+            console.error('Gagal memuat versi aplikasi:', error);
+        }
+    }
+
+    muatVersiAplikasi();
 </script>
   <!-- Injeksi Registrasi Service Worker -->
   <script>

@@ -986,7 +986,7 @@
                 <p>Dashboard Pusat RW</p>
             </div>
             <div class="header-buttons">
-                <button class="btn-action" id="btnThemeToggle" onclick="toggleTema()">🌞 Tema</button>
+                <button class="btn-action" onclick="window.location.href='settings.html?from=rw'">Pengaturan</button>
                 <button class="btn-keluar" onclick="prosesKeluar()">Keluar</button>
             </div>
         </header>
@@ -1188,13 +1188,16 @@
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 6px;">
                     <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; color:var(--text-main);">
                         📸 Scan Kartu Keluarga (OCR / AI — Pusat RW)</div>
-                    <button type="button" onclick="bukaPengaturanApi()"
+                    <button type="button" onclick="window.location.href='settings.html?from=rw'"
                         style="background:var(--card-hover); border:1px solid var(--border-color); color:var(--text-muted); border-radius:6px; padding:4px 8px; font-size:10px; font-weight:700; cursor:pointer;">⚙️
-                        API Key AI</button>
+                        Pengaturan</button>
                 </div>
                 <p style="font-size:11px; color:var(--text-muted); margin:0 0 12px 0; line-height:1.4;">Pilih wilayah RT
                     tujuan, lalu ambil foto atau upload gambar KK. Sistem membaca KK via OCR/AI dan membuka <b>Form
                         Input Preview</b> secara otomatis agar bisa dicek/diedit sebelum masuk ke Supabase.</p>
+                <p style="font-size:10px; color:var(--blue); margin:-4px 0 12px; line-height:1.4;">Untuk akurasi Gemini
+                    AI di Android, simpan API Key lewat Pengaturan pada setiap perangkat. Key di web tidak otomatis
+                    tersalin ke aplikasi Android.</p>
 
                 <div class="form-group" style="margin-bottom: 12px;">
                     <label for="pilihRtTujuanScan">Wilayah RT Tujuan Warga</label>
@@ -1219,18 +1222,6 @@
 
                 <div id="statusScanKk" class="scan-status-box d-none"></div>
 
-                <!-- Box API Key Gemini (Opsional) -->
-                <div id="boxApiKeyRw" class="d-none"
-                    style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color);">
-                    <label for="inputGeminiKeyRw">Google Gemini API Key (Opsional — AI Vision)</label>
-                    <div style="display:flex; gap:8px;">
-                        <input type="password" id="inputGeminiKeyRw" placeholder="AIzaSy...">
-                        <button type="button" onclick="simpanApiKeyRw()"
-                            style="background:var(--blue); color:#fff; border:none; border-radius:8px; padding:0 14px; font-weight:700; font-size:11px; cursor:pointer;">Simpan</button>
-                    </div>
-                    <p style="font-size:10px; color:var(--text-muted); margin:6px 0 0 0;">*Key disimpan di browser
-                        perangkat ini. Jika kosong, sistem otomatis menggunakan OCR bawaan browser.</p>
-                </div>
             </div>
 
             <button type="button" class="btn-popup"
@@ -1521,6 +1512,9 @@
         <button class="nav-item" id="tabSuratBtn" onclick="window.location.href='surat-pengantar.html?from=rw'">
             <span>📄</span> Surat
         </button>
+        <button class="nav-item" onclick="window.location.href='settings.html?from=rw'">
+            Pengaturan
+        </button>
     </div>
 
     <script>
@@ -1536,20 +1530,6 @@
         // ==========================================
         // FITUR SCAN / UPLOAD KK (OCR/AI) -> AUTO-FILL PREVIEW FORM (PUSAT RW)
         // ==========================================
-        function bukaPengaturanApi() {
-            const box = document.getElementById('boxApiKeyRw');
-            box.classList.toggle('d-none');
-            const savedKey = localStorage.getItem('gemini_api_key_rw') || '';
-            document.getElementById('inputGeminiKeyRw').value = savedKey;
-        }
-
-        function simpanApiKeyRw() {
-            const key = document.getElementById('inputGeminiKeyRw').value.trim();
-            localStorage.setItem('gemini_api_key_rw', key);
-            alert("✅ API Key berhasil disimpan di perangkat ini!");
-            document.getElementById('boxApiKeyRw').classList.add('d-none');
-        }
-
         function toggleFormWarga() {
             const formContainer = document.getElementById('formInputWargaContainer');
             const labelToggle = document.getElementById('labelToggleForm');
@@ -1840,7 +1820,9 @@ Format JSON wajib:
 
                 let dataKk = null;
                 let metode = '';
-                let infoTambahan = '';
+                let infoTambahan = apiKey
+                    ? ''
+                    : ' (Gemini belum diatur di perangkat ini; hasil OCR lokal perlu diperiksa)';
 
                 if (apiKey) {
                     setStatusScan("🤖 Membaca Kartu Keluarga menggunakan Gemini AI...");
@@ -1859,7 +1841,9 @@ Format JSON wajib:
                     let errorOcrTerakhir = null;
                     for (const rotasi of [0, 90, 270, 180]) {
                         setStatusScan(rotasi === 0
-                            ? "⏳ Membaca teks & angka KK menggunakan OCR..."
+                            ? (apiKey
+                                ? "⏳ Membaca teks & angka KK menggunakan OCR lokal..."
+                                : "⏳ Gemini belum diatur di perangkat ini; mencoba OCR lokal, hasil mungkin kurang akurat...")
                             : `⏳ Mencoba orientasi foto ${rotasi}°...`);
                         try {
                             const ocrReadyUrl = await kompresGambar(file, 2400, true, rotasi);
@@ -1880,7 +1864,7 @@ Format JSON wajib:
                         if (errorOcrTerakhir) console.warn("OCR tidak berhasil membaca data KK:", errorOcrTerakhir);
                         dataKk = { no_kk: '', alamat: '', anggota: [{ nik: '', nama_lengkap: '', tanggal_lahir: '', hubungan_keluarga: 'Kepala Keluarga' }] };
                         metode = 'Preview Manual';
-                        infoTambahan = ' — teks tidak terbaca, silakan isi kolom secara manual';
+                        infoTambahan += ' — teks tidak terbaca, silakan isi kolom secara manual';
                     } else {
                         metode = 'OCR Browser';
                     }
@@ -2108,13 +2092,14 @@ Format JSON wajib:
             document.body.classList.toggle('light-theme');
             let isLight = document.body.classList.contains('light-theme');
             localStorage.setItem('theme_rw', isLight ? 'light' : 'dark');
-            document.getElementById('btnThemeToggle').innerText = isLight ? "🌙 Tema" : "🌞 Tema";
+            localStorage.setItem('theme_app', isLight ? 'light' : 'dark');
+            const button = document.getElementById('btnThemeToggle');
+            if (button) button.innerText = isLight ? "🌙 Tema" : "🌞 Tema";
         }
 
         function cekTemaTersimpan() {
             if (localStorage.getItem('theme_rw') === 'light') {
                 document.body.classList.add('light-theme');
-                document.getElementById('btnThemeToggle').innerText = "🌙 Tema";
             }
         }
 
