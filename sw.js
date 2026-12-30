@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kas-jamaras-v8';
+const CACHE_NAME = 'kas-jamaras-v10';
 const assetsToCache = [
   './index.html',
   './settings.html',
@@ -6,6 +6,9 @@ const assetsToCache = [
   './dashboard-warga.html',
   './dashboard-rt.html',
   './dashboard-rw.html',
+  './assets/dashboard-ui.css',
+  './assets/dashboard-ui.js',
+  './assets/dashboard-art.js',
   './surat-pengantar.html',
   './verifikasi-surat.html'
 ];

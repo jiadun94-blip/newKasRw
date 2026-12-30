@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Kas RW Jamaras | Panel Pengurus RT</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -444,8 +444,11 @@
         .close-modal:hover { color: var(--text-main); }
         .modal-scroll-box { max-height: 450px; overflow-y: auto; padding-right: 4px; }
     </style>
+    <link rel="stylesheet" href="assets/dashboard-ui.css">
+    <script defer src="assets/dashboard-art.js"></script>
+    <script defer src="assets/dashboard-ui.js"></script>
 </head>
-<body>
+<body data-dashboard="rt">
 
 <div class="container">
     <header>

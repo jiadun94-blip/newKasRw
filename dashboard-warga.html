@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Portal Warga | Kas RW Jamaras</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
@@ -158,8 +158,11 @@
         
         select.filter-bulan { background-color: var(--card-dark); border: 1px solid var(--border-color); color: var(--text-main); padding: 5px 10px; border-radius: 6px; font-size: 12px; font-family: inherit; font-weight: bold; cursor: pointer; }
     </style>
+    <link rel="stylesheet" href="assets/dashboard-ui.css">
+    <script defer src="assets/dashboard-art.js"></script>
+    <script defer src="assets/dashboard-ui.js"></script>
 </head>
-<body>
+<body data-dashboard="warga">
 
 <div class="container">
     <header>
@@ -291,7 +294,7 @@
 
     // --- MANAJEMEN TEMA (TERANG / GELAP) ---
     function initTheme() {
-        const savedTheme = localStorage.getItem('theme_warga') || 'dark';
+        const savedTheme = localStorage.getItem('theme_warga') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
         updateThemeButton(savedTheme);
     }

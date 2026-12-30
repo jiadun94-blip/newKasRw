@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Kas RW Jamaras | Dashboard Pusat</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Library html2canvas untuk Konversi Kwitansi HTML ke PNG -->
@@ -975,9 +975,12 @@
             box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
         }
     </style>
+    <link rel="stylesheet" href="assets/dashboard-ui.css">
+    <script defer src="assets/dashboard-art.js"></script>
+    <script defer src="assets/dashboard-ui.js"></script>
 </head>
 
-<body>
+<body data-dashboard="rw">
 
     <div class="container">
         <header>
@@ -2098,7 +2101,7 @@ Format JSON wajib:
         }
 
         function cekTemaTersimpan() {
-            if (localStorage.getItem('theme_rw') === 'light') {
+            if ((localStorage.getItem('theme_rw') || 'light') === 'light') {
                 document.body.classList.add('light-theme');
             }
         }
