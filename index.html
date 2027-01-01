@@ -115,37 +115,26 @@
                 <input type="text" id="namaLengkap" placeholder="Nama Lengkap">
             </div>
 
-            <div class="form-group" id="wrapNikWarga">
-                <label for="nikWarga">Nomor NIK KTP (16 Digit)</label>
-                <input type="text" id="nikWarga" placeholder="320xxxxxxxxxxxxx" maxlength="16" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+            <div class="form-group">
+                <label for="regRole">Daftar sebagai</label>
+                <select id="regRole" onchange="handleRoleChange()">
+                    <option value="resident">Warga</option>
+                    <option value="staff_invite">Pengurus (punya undangan)</option>
+                </select>
             </div>
-            
-            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div id="wrapWarga">
                 <div class="form-group">
-                    <label for="regRole">Tipe Keanggotaan</label>
-                    <select id="regRole" onchange="handleRoleChange()">
-                        <option value="warga">Warga Biasa / Umum</option>
-                        <option value="admin_rt">Pengurus Wilayah RT</option>
-
-                    </select>
+                    <label for="nikWarga">Nomor NIK KTP (16 digit)</label>
+                    <input type="text" id="nikWarga" inputmode="numeric" maxlength="16" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                 </div>
-                <div class="form-group" id="wrapScopeRt">
+                <div class="form-group">
                     <label for="regScopeRt">Wilayah RT</label>
-                    <select id="regScopeRt">
-                        <option value="01">RT 01</option>
-                        <option value="02">RT 02</option>
-                        <option value="03">RT 03</option>
-                        <option value="04">RT 04</option>
-                        <option value="05">RT 05</option>
-                        <option value="06">RT 06</option>
-                        <option value="07">RT 07</option>
-                    </select>
+                    <select id="regScopeRt"><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option></select>
                 </div>
             </div>
-
-            <div class="form-group d-none" id="wrapKodeAktivasi">
-                <label for="kodeAktivasi" style="color: var(--danger);">🔑 Kode Aktivasi Khusus Pengurus</label>
-                <input type="password" id="kodeAktivasi" placeholder="Masukkan kode otorisasi pusat">
+            <div class="form-group d-none" id="wrapUndangan">
+                <label for="kodeUndangan">Kode undangan</label>
+                <input type="text" id="kodeUndangan" placeholder="Dari admin RW">
             </div>
         </div>
 
@@ -165,7 +154,7 @@
 <script>
     const _sb = supabase.createClient("https://nuxybltpoldavntkrabh.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51eHlibHRwb2xkYXZudGtyYWJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3NjA1MTEsImV4cCI6MjA5MjMzNjUxMX0.vVD4cxYt9AWA4XcLrSnA7Pat6K5Mt3mQ61Qct6j_uUg");
 
-    const KODE_RAHASIA_RW = "JAMARAS2026"; 
+    const WILAYAH = { province: "Jawa Barat", regency: "Kota Bandung", district: "Mandalajati", village: "Jatihandap", rw_code: "02" };
     let isLoginMode = true;
 
     function tampilkanNotifikasi(pesan, jenis) {
@@ -197,21 +186,9 @@
     }
 
     function handleRoleChange() {
-        const role = document.getElementById('regRole').value;
-        const wrapRt = document.getElementById('wrapScopeRt');
-        const wrapToken = document.getElementById('wrapKodeAktivasi');
-        const wrapNik = document.getElementById('wrapNikWarga');
-
-        if (role === 'warga') {
-            wrapRt.style.opacity = "1"; document.getElementById('regScopeRt').disabled = false;
-            wrapToken.classList.add('d-none'); wrapNik.classList.remove('d-none');
-        } else if (role === 'admin_rt') {
-            wrapRt.style.opacity = "1"; document.getElementById('regScopeRt').disabled = false;
-            wrapToken.classList.remove('d-none'); wrapNik.classList.add('d-none');
-        } else if (role === 'admin_rw') {
-            wrapRt.style.opacity = "0.3"; document.getElementById('regScopeRt').disabled = true;
-            wrapToken.classList.remove('d-none'); wrapNik.classList.add('d-none');
-        }
+        const warga = document.getElementById('regRole').value === 'resident';
+        document.getElementById('wrapWarga').classList.toggle('d-none', !warga);
+        document.getElementById('wrapUndangan').classList.toggle('d-none', warga);
     }
 
     function eksekusiSistem() {
@@ -240,83 +217,34 @@
         alihkanHalamanSesuaiRole(authData.user.email, authData.user.id, authData.user.app_metadata?.role);
     }
 
-    // ROMBAK TOTAL DAFTAR: MENGGUNAKAN JALUR USER METADATA (DATA PASTI TEMBUS KE SERVER)
     async function prosesRegistrasi() {
-        const email = document.getElementById('emailUser').value.trim();
+        const nilai = id => document.getElementById(id).value.trim();
+        const email = nilai('emailUser'), nama = nilai('namaLengkap'), tipe = nilai('regRole');
         const pass = document.getElementById('passUser').value;
-        const nama = document.getElementById('namaLengkap').value.trim();
-        const role = document.getElementById('regRole').value;
-        const rt = document.getElementById('regScopeRt').value;
-        const nikInput = document.getElementById('nikWarga').value.trim();
-        const kodeTokenInput = document.getElementById('kodeAktivasi').value.trim();
         const btn = document.getElementById('btnMainAction');
+        const gagal = pesan => { tampilkanNotifikasi(pesan, 'error'); btn.disabled = false; btn.innerText = 'DAFTAR AKUN BARU'; };
 
-        document.getElementById('notificationBox').classList.add('d-none');
+        if (!email || !nama || pass.length < 8) return gagal('Isi email, nama lengkap, dan kata sandi minimal 8 karakter.');
+        btn.disabled = true; btn.innerText = 'Mendaftarkan...';
 
-        if (!email || !pass || !nama) {
-            tampilkanNotifikasi("⚠️ Harap isi field email, password, dan nama lengkap!", "error");
-            return;
+        const data = { registration_type: tipe, nama_lengkap: nama };
+        if (tipe === 'resident') {
+            if (nilai('nikWarga').length !== 16) return gagal('NIK harus 16 digit.');
+            const w = WILAYAH;
+            const { data: id, error } = await _sb.rpc('find_rw_community', { p_province: w.province, p_regency: w.regency, p_district: w.district, p_village: w.village, p_rw_code: w.rw_code });
+            if (error || !id) return gagal('Wilayah RW belum bisa ditemukan. Coba lagi.');
+            Object.assign(data, w, { community_id: id, rt_code: nilai('regScopeRt'), nik_warga: nilai('nikWarga') });
+        } else {
+            if (!nilai('kodeUndangan')) return gagal('Masukkan kode undangan.');
+            data.invite_token = nilai('kodeUndangan');
         }
 
-        if (role === 'warga' && (!nikInput || nikInput.length !== 16)) {
-            tampilkanNotifikasi("⚠️ Warga wajib memasukkan 16 digit Nomor NIK KTP secara valid!", "error");
-            return;
-        }
-
-        if (role !== 'warga' && (!kodeTokenInput || kodeTokenInput !== KODE_RAHASIA_RW)) {
-            tampilkanNotifikasi("❌ Kode Aktivasi Pengurus Salah atau Kosong!", "error");
-            return;
-        }
-
-        if (pass.length < 6) {
-            tampilkanNotifikasi("⚠️ Kata sandi minimal harus 6 karakter!", "error");
-            return;
-        }
-
-        btn.disabled = true; btn.innerText = "Mendaftarkan Akun...";
-
-        // TITIPKAN DATA FORMULIR DI DALAM SECURE USER METADATA (options.data)
-        const { data: regData, error: regError } = await _sb.auth.signUp({
-            email: email,
-            password: pass,
-            options: {
-                data: {
-                    nama_lengkap: nama,
-                    role: role,
-                    scope_rt: role === 'admin_rw' ? null : 'RT_' + rt,
-                    nik_warga: role === 'warga' ? nikInput : null
-                }
-            }
-        });
-
-        if (regError) {
-            tampilkanNotifikasi("❌ Gagal mendaftar auth: " + regError.message, "error");
-            btn.disabled = false; btn.innerText = "DAFTAR AKUN BARU";
-            return;
-        }
-
-        if (regData && regData.user) {
-            // Beri waktu sejenak agar database memproses pembuatan profil
-            await new Promise(resolve => setTimeout(resolve, 800));
-
-            // LANGKAH BACKUP: Paksa update ulang tabel profiles sekali lagi untuk menjamin 100% sinkronisasi
-            await _sb.from('profiles').update({
-                nama_lengkap: nama,
-                role: role,
-                scope_rt: role === 'admin_rw' ? null : 'RT_' + rt,
-                nik_warga: role === 'warga' ? nikInput : null
-            }).eq('id', regData.user.id);
-
-            tampilkanNotifikasi("✅ Registrasi Berhasil! Silakan masuk sistem.", "success");
-            setTimeout(() => {
-                ubahKeModeLogin();
-                document.getElementById('emailUser').value = email;
-                document.getElementById('passUser').value = pass;
-                document.getElementById('namaLengkap').value = "";
-                document.getElementById('nikWarga').value = "";
-                document.getElementById('kodeAktivasi').value = "";
-            }, 2000);
-        }
+        const { error } = await _sb.auth.signUp({ email, password: pass, options: { data } });
+        if (error) return gagal('Pendaftaran gagal. Periksa data atau kode undangan, lalu coba lagi. (' + error.message + ')');
+        await _sb.auth.signOut();
+        ubahKeModeLogin();
+        btn.disabled = false;
+        tampilkanNotifikasi(tipe === 'resident' ? 'Terdaftar. Tunggu persetujuan admin RW.' : 'Terdaftar. Silakan masuk.', 'success');
     }
 
     async function alihkanHalamanSesuaiRole(email, userId, appRole = '') {
@@ -351,7 +279,14 @@
         if (session) { alihkanHalamanSesuaiRole(session.user.email, session.user.id, session.user.app_metadata?.role); }
     }
 
-    window.onload = function() { cekSesiAktif(); };
+    window.onload = function() {
+        const token = new URLSearchParams(location.search).get('undangan');
+        if (!token) return cekSesiAktif();
+        ubahKeModeDaftar();
+        document.getElementById('regRole').value = 'staff_invite';
+        document.getElementById('kodeUndangan').value = token;
+        handleRoleChange();
+    };
 
     async function muatVersiAplikasi() {
         const label = document.getElementById('appVersion');

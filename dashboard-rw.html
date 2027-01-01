@@ -996,6 +996,7 @@
             </div>
             <div class="header-buttons">
                 <button class="btn-action" onclick="window.location.href='settings.html?from=rw'">Pengaturan</button>
+                <button class="btn-action d-none" id="btnKelola" onclick="window.location.href='kelola-anggota.html'">Kelola Anggota</button>
                 <button class="btn-keluar" onclick="prosesKeluar()">Keluar</button>
             </div>
         </header>
@@ -1541,6 +1542,7 @@
         let masterWargaRW = [];
         let printerCharacteristic = null;
         let isBendahara = false;
+        let namaPetugas = "";
         let dataStrukAktif = null;
         let dataTransaksiKasRw = [];
 
@@ -2853,15 +2855,14 @@ Format JSON wajib:
             if (sapaan) sapaan.textContent = `Selamat datang, ${namaLogin}`;
             if (badge) badge.innerText = `👋 ${namaLogin}`;
 
-            if (emailUser === "hadiatpermana@gmail.com") {
-                isBendahara = true;
-                badge.innerText = `👋 ${namaLogin} · Bendahara RW`;
-                document.getElementById('formKasRW').classList.remove('d-none');
-            } else {
-                isBendahara = false;
-                badge.innerText = `👋 ${namaLogin} · Monitoring`;
-                document.getElementById('formKasRW').classList.add('d-none');
-            }
+            const { data: akses } = await _sb.rpc('peran_saya');
+            const peran = akses?.[0]?.peran;
+            namaPetugas = namaLogin;
+            isBendahara = peran === 'bendahara_rw';
+            if (isBendahara) badge.innerText = `👋 ${namaLogin} · Bendahara RW`;
+            else badge.innerText = `👋 ${namaLogin} · Monitoring`;
+            document.getElementById('formKasRW').classList.toggle('d-none', !isBendahara);
+            if (peran === 'admin_rw') document.getElementById('btnKelola').classList.remove('d-none');
 
             inisialisasiDropdownBulanTahunKet();
             setTipe('masuk');
@@ -2914,7 +2915,7 @@ Format JSON wajib:
                 kategori: "Setoran Kas Antar Unit",
                 keterangan: keteranganAsli,
                 jumlah: jumlah,
-                penanggungJawab: "Hadiat Permana (Bendahara)"
+                penanggungJawab: `${namaPetugas} (Bendahara)`
             };
 
             if (printerCharacteristic) {
@@ -3254,7 +3255,7 @@ Format JSON wajib:
                 kategori: kategoriFinal,
                 keterangan: keteranganStruk,
                 jumlah: jumlahNum,
-                penanggungJawab: "Hadiat Permana (Bendahara)"
+                penanggungJawab: `${namaPetugas} (Bendahara)`
             };
 
             if (printerCharacteristic) {

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelola Anggota | Kas RW Jamaras</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:light dark;--a:#68783a}
+body{font-family:system-ui,sans-serif;max-width:560px;margin:auto;padding:16px}
+h1{font-size:20px;color:var(--a)}
+button,select{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--a)}
+button{background:var(--a);color:#fff;cursor:pointer}
+.item{border-bottom:1px solid #8885;padding:12px 0}
+output{display:block;word-break:break-all;margin-top:10px}
+</style>
+</head>
+<body>
+<a href="dashboard-rw.html">Kembali</a>
+<h1>Persetujuan warga</h1>
+<div id="daftar">Memuat...</div>
+<h1>Undang pengurus</h1>
+<select id="peran">
+<option value="ketua_rw">Ketua RW</option><option value="bendahara_rw">Bendahara RW</option><option value="sekretaris_rw">Sekretaris RW</option>
+<option value="ketua_rt">Ketua RT</option><option value="bendahara_rt">Bendahara RT</option><option value="sekretaris_rt">Sekretaris RT</option>
+</select>
+<select id="rt"><option>01</option><option>02</option><option>03</option><option>04</option><option>05</option><option>06</option><option>07</option></select>
+<button onclick="undang()">Buat undangan</button>
+<output id="hasil"></output>
+<script>
+const _sb = supabase.createClient("https://nuxybltpoldavntkrabh.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im51eHlibHRwb2xkYXZudGtyYWJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3NjA1MTEsImV4cCI6MjA5MjMzNjUxMX0.vVD4cxYt9AWA4XcLrSnA7Pat6K5Mt3mQ61Qct6j_uUg");
+const $ = id => document.getElementById(id);
+
+async function muat() {
+    const { data: { session } } = await _sb.auth.getSession();
+    if (!session) return location.href = 'index.html';
+    const { data, error } = await _sb.from('rw_members').select('id,full_name,nik,rt_code').eq('role', 'warga').eq('membership_status', 'pending');
+    const box = $('daftar');
+    box.textContent = error ? 'Gagal memuat: ' + error.message : data.length ? '' : 'Tidak ada yang menunggu. Halaman ini hanya untuk admin RW.';
+    (data || []).forEach(m => {
+        const el = document.createElement('div'); el.className = 'item';
+        el.append(`${m.full_name}, RT ${m.rt_code}, NIK ${m.nik} `);
+        [['Setujui', 'approve'], ['Tolak', 'reject']].forEach(([teks, keputusan]) => {
+            const b = document.createElement('button'); b.textContent = teks;
+            b.onclick = async () => {
+                if (!confirm(`${teks} ${m.full_name}?`)) return;
+                const { error } = await _sb.rpc('review_rw_resident', { p_member_id: m.id, p_decision: keputusan });
+                if (error) alert(error.message); else muat();
+            };
+            el.append(b, ' ');
+        });
+        box.append(el);
+    });
+}
+
+async function undang() {
+    const peran = $('peran').value;
+    const { data, error } = await _sb.rpc('create_rw_invitation', { p_role: peran, p_rt_code: peran.endsWith('_rt') ? $('rt').value : null });
+    $('hasil').textContent = error ? error.message : 'Kirim link ini (berlaku 7 hari): ' + new URL('index.html?undangan=' + data[0].invite_token, location.href).href;
+}
+muat();
+</script>
+</body>
+</html>

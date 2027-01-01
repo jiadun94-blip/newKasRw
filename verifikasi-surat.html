@@ -222,45 +222,21 @@
             return;
         }
 
-        if (kode && _sb && navigator.onLine !== false) {
+        if (kode) {
             try {
-                const { data, error } = await _sb
-                    .from('surat_pengantar')
-                    .select('kode_verifikasi, nomor_surat, jenis_surat, tanggal_surat, rt_scope, nama_warga, jabatan_penandatangan, nama_penandatangan, status')
-                    .eq('kode_verifikasi', kode)
-                    .maybeSingle();
-
-                if (!error && data) {
-                    tampilkanHasil(data, 'online');
-                    return;
-                }
+                if (!_sb) throw new Error('offline');
+                const { data, error } = await _sb.rpc('verifikasi_surat', { p_kode: kode });
+                if (error) throw error;
+                tampilkanHasil((data && data[0]) || null, 'online');
+                return;
             } catch (err) {
-                console.warn("Verifikasi online gagal, mencoba fallback:", err);
+                console.warn('Verifikasi gagal:', err);
             }
         }
 
-        const localMatch = kode ? cariArsipLokal(kode) : null;
-        if (localMatch) {
-            tampilkanHasil(localMatch, 'offline');
-            return;
-        }
-
-        if (fallbackPayload) {
-            tampilkanHasil({
-                kode_verifikasi: fallbackPayload.k || kode,
-                nomor_surat: fallbackPayload.n,
-                jenis_surat: fallbackPayload.j,
-                tanggal_surat: fallbackPayload.t,
-                nama_warga: fallbackPayload.w,
-                rt_scope: fallbackPayload.r,
-                nama_penandatangan: fallbackPayload.p,
-                jabatan_penandatangan: fallbackPayload.jb,
-                status: 'sah'
-            }, 'offline');
-            return;
-        }
-
-        tampilkanHasil(null, 'online');
+        banner.className = 'status-banner status-offline';
+        banner.innerText = '⚠️ Keaslian belum bisa diperiksa. Sambungkan internet lalu coba lagi.';
+        document.getElementById('detailTable').classList.add('d-none');
     }
 
     function cekKodeManual() {
