@@ -135,9 +135,11 @@
   }
   syncPeriod();
 
-  const details = make('details', 'app-details', '<summary>Rincian dan periode kas</summary>');
-  grid.before(details);
+  const details = make('details', 'app-details', '<summary><span class="app-details-title-icon">' + icon('wallet') + '</span><span>Rincian dan periode kas</span></summary>');
   details.append(grid);
+  // Letakkan panel rincian tepat setelah kartu saldo, sebelum tombol layanan.
+  // Dipindahkan lagi setelah elemen dashboard selesai dibuat agar urutannya stabil.
+
   function reveal(el) {
     if (!el) return;
     for (let parent = el.parentElement; parent; parent = parent.parentElement) {
@@ -245,6 +247,8 @@
       tile('Pengaturan', 'settings', settings));
     info.after(panel);
   }
+  // Posisi akhir: header + saldo, lalu rincian/periode kas, baru tombol layanan.
+  top.after(details);
   const nav = make('nav', 'app-bottom');
   nav.setAttribute('aria-label', 'Navigasi dashboard');
   function navButton(label, symbol, action, extra = '') {

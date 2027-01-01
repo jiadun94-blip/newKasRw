@@ -351,3 +351,54 @@ body.dashboard-app { --app-page:#f3f4ec; --app-ink:#303725; --app-soft:#edf0e3; 
 .dashboard-app .app-actions .app-tile-icon { background:#edf0e3 !important; }
 .dashboard-app .app-bottom button[aria-current='page'] { color:#59672f !important; }
 .dashboard-app .app-bottom .app-add .app-add-circle { background:#68783a !important; }
+
+
+/* Olive Green finishing pass: samakan seluruh ikon dan panel informasi. */
+.dashboard-app .app-actions .app-tile-icon,
+.dashboard-app .app-services .app-tile-icon {
+  color: #59672f !important;
+  background: #edf0e3 !important;
+  border: 1px solid #d6ddc3;
+}
+.dashboard-app .app-tile-icon.green,
+.dashboard-app .app-tile-icon.red,
+.dashboard-app .app-tile-icon.amber {
+  color: #59672f !important;
+}
+.dashboard-app .app-actions .app-tile-icon svg,
+.dashboard-app .app-services .app-tile-icon svg {
+  color: #59672f !important;
+  stroke: currentColor;
+  filter: drop-shadow(0 2px 1px #3f4b2518);
+}
+.dashboard-app .app-info {
+  color: #3f4b25 !important;
+  border: 1px solid #cbd4b5 !important;
+  background: linear-gradient(110deg, #e8ecd9, #f3f4ec) !important;
+}
+.dashboard-app .app-info svg { color: #68783a !important; }
+.dashboard-app .app-stat-icon.out { background: #68783a !important; }
+.dashboard-app .app-bottom button[aria-current='page'] { color: #59672f !important; }
+.dashboard-app .app-details {
+  margin: 0 0 14px !important;
+  border: 1px solid #cbd4b5 !important;
+  background: #fff !important;
+  box-shadow: 0 4px 14px #3f4b2510;
+}
+.dashboard-app .app-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #3f4b25 !important;
+  min-height: 38px;
+}
+.dashboard-app .app-details-title-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: #59672f;
+  background: #edf0e3;
+}
+.dashboard-app .app-details-title-icon svg { width: 18px; height: 18px; }
