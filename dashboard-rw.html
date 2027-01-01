@@ -13,39 +13,39 @@
         rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #191410;
-            --card-dark: #241d17;
-            --card-hover: #2f2720;
-            --accent: #8eaf49;
-            --accent-glow: rgba(142, 175, 73, 0.15);
-            --text-main: #f3efe6;
+            --bg-dark: #171a13;
+            --card-dark: #22271c;
+            --card-hover: #303827;
+            --accent: #87964a;
+            --accent-glow: rgba(135, 150, 74, 0.18);
+            --text-main: #f3f1e8;
             --text-muted: #aba296;
             --danger: #e74c3c;
             --danger-glow: rgba(231, 76, 60, 0.15);
-            --border-color: #382e26;
-            --blue: #3498db;
+            --border-color: #3b4430;
+            --blue: #87964a;
             --purple: #9b59b6;
             --yellow: #f1c40f;
-            --teal: #1abc9c;
-            --input-bg: #1e1813;
+            --teal: #87964a;
+            --input-bg: #1c2118;
         }
 
         /* Tema Terang */
         body.light-theme {
-            --bg-dark: #f4f6f9;
+            --bg-dark: #f3f4ec;
             --card-dark: #ffffff;
             --card-hover: #eaeef2;
-            --accent: #5c832f;
-            --accent-glow: rgba(92, 131, 47, 0.15);
+            --accent: #68783a;
+            --accent-glow: rgba(104, 120, 58, 0.15);
             --text-main: #2c3e50;
             --text-muted: #7f8c8d;
             --danger: #c0392b;
             --danger-glow: rgba(192, 57, 43, 0.15);
-            --border-color: #dcdde1;
-            --blue: #2980b9;
+            --border-color: #d9ddce;
+            --blue: #68783a;
             --purple: #8e44ad;
             --yellow: #d35400;
-            --teal: #16a085;
+            --teal: #68783a;
             --input-bg: #f8f9fa;
         }
 
@@ -295,6 +295,12 @@
             padding: 10px;
             text-align: center;
         }
+
+        .btn-toggle-view {
+            border: 1px solid var(--accent); background: var(--accent-glow); color: var(--accent);
+            border-radius: 8px; padding: 6px 11px; font-size: 10px; font-weight: 800; cursor: pointer;
+        }
+        .section-title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 
         .btn-popup {
             background-color: var(--accent-glow);
@@ -970,9 +976,9 @@
         }
 
         .nav-item.active {
-            background: var(--blue);
+            background: var(--accent);
             color: #fff;
-            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+            box-shadow: 0 4px 12px rgba(104, 120, 58, 0.28);
         }
     </style>
     <link rel="stylesheet" href="assets/dashboard-ui.css">
@@ -986,7 +992,7 @@
         <header>
             <div>
                 <h1>KAS RW JAMARAS</h1>
-                <p>Dashboard Pusat RW</p>
+                <p id="sapaanUser">Dashboard Pusat RW</p>
             </div>
             <div class="header-buttons">
                 <button class="btn-action" onclick="window.location.href='settings.html?from=rw'">Pengaturan</button>
@@ -999,8 +1005,28 @@
                 <div>
                     <h4>
                         <span>💵 KAS RW PUSAT</span>
-                        <div style="width: 130px;">
-                            <select id="filterBulanRw" style="padding: 6px; font-size: 11px;"
+                        <span></span>
+                    </h4>
+
+                    <div class="fin-row highlight">
+                        <span class="fin-label" style="font-weight:800; color:var(--text-main);">SALDO KAS RW</span>
+                        <span class="fin-value" id="rwSaldoAkhir" style="color: var(--accent); font-size: 22px;">Rp 0</span>
+                    </div>
+                    <div class="fin-row">
+                        <span class="fin-label">Saldo Awal Bulan</span>
+                        <span class="fin-value" id="rwSaldoAwal" style="color: var(--text-main);">Rp 0</span>
+                    </div>
+                    <div class="fin-row">
+                        <span class="fin-label">Total Masuk (Bulan Ini)</span>
+                        <span class="fin-value" id="rwTotalMasuk" style="color: var(--accent);">Rp 0</span>
+                    </div>
+                    <div class="fin-row">
+                        <span class="fin-label">Total Keluar (Bulan Ini)</span>
+                        <span class="fin-value" id="rwTotalKeluar" style="color: var(--danger);">Rp 0</span>
+                    </div>
+                    <div class="fin-row" style="display:block;">
+                        <label for="filterBulanRw" style="display:block; margin-bottom:6px;">Periode Kas</label>
+                        <select id="filterBulanRw" style="padding: 8px; font-size: 12px; width:100%;"
                                 onchange="muatDataDashboard()">
                                 <option value="semua">Semua Bulan</option>
                                 <option value="2026-01">Januari 2026</option>
@@ -1015,31 +1041,12 @@
                                 <option value="2026-10">Oktober 2026</option>
                                 <option value="2026-11">November 2026</option>
                                 <option value="2026-12">Desember 2026</option>
-                            </select>
-                        </div>
-                    </h4>
+                        </select>
+                    </div>
 
-                    <div class="fin-row">
-                        <span class="fin-label">Saldo Awal Bulan</span>
-                        <span class="fin-value" id="rwSaldoAwal" style="color: var(--text-main);">Rp 0</span>
-                    </div>
-                    <div class="fin-row">
-                        <span class="fin-label">Total Masuk (Bulan Ini)</span>
-                        <span class="fin-value" id="rwTotalMasuk" style="color: var(--accent);">Rp 0</span>
-                    </div>
-                    <div class="fin-row">
-                        <span class="fin-label">Total Keluar (Bulan Ini)</span>
-                        <span class="fin-value" id="rwTotalKeluar" style="color: var(--danger);">Rp 0</span>
-                    </div>
-                    <div class="fin-row highlight">
-                        <span class="fin-label" style="font-weight: 700; color: var(--text-main);">SALDO AKHIR
-                            BULAN</span>
-                        <span class="fin-value" id="rwSaldoAkhir" style="color: var(--blue); font-size: 15px;">Rp
-                            0</span>
-                    </div>
                 </div>
                 <button class="btn-popup" onclick="bukaModalFinansial('RW_PUSAT')">🔍 Riwayat Kas Pusat</button>
-                <button class="btn-popup" style="margin-top:8px; background:#e9f4ff; border-color:#3498db; color:#1769aa;"
+                <button class="btn-popup" style="margin-top:8px; background:#edf0e3; border-color:#3498db; color:#4b592d;"
                     onclick="unduhLaporanKasRwPNG()">🖼️ Unduh Laporan Kas PNG</button>
             </div>
 
@@ -1090,8 +1097,11 @@
                 <button class="btn-simpan" onclick="simpanTransaksiRW()">Simpan Transaksi Pusat</button>
             </div>
 
-            <div class="section-title" style="color: var(--blue);">🛎️ Konfirmasi Penyetoran RT (Pending)</div>
-            <div class="table-container" style="margin-bottom:20px;">
+            <div class="section-title" style="color: var(--blue);">
+                <span>🛎️ Konfirmasi Penyetoran RT (Pending)</span>
+                <button class="btn-toggle-view" id="btnTogglePending" onclick="togglePanelRw('containerPendingRw','btnTogglePending')">Hide</button>
+            </div>
+            <div class="table-container" id="containerPendingRw" style="margin-bottom:20px;">
                 <table>
                     <thead>
                         <tr>
@@ -1109,9 +1119,13 @@
                 </table>
             </div>
 
-            <div class="card" style="margin-bottom:20px; border-left:4px solid var(--accent);">
+            <div class="section-title">
+                <span>✅ Laporan Iuran Wajib RT</span>
+                <button class="btn-toggle-view" id="btnToggleIuran" onclick="togglePanelRw('containerIuranRw','btnToggleIuran')">Hide</button>
+            </div>
+            <div class="card" id="containerIuranRw" style="margin-bottom:20px; border-left:4px solid var(--accent);">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px;">
-                    <div class="section-title" style="margin:0;">✅ Laporan Iuran Wajib RT</div>
+                    <div class="section-title" style="margin:0;">Ringkasan Iuran</div>
                     <select id="filterTahunIuran" aria-label="Pilih tahun laporan iuran"
                         onchange="renderLaporanIuranRt(dataTransaksiKasRw)"
                         style="width:auto; min-width:100px; padding:7px 10px; font-size:12px;"></select>
@@ -2125,6 +2139,14 @@ Format JSON wajib:
             return umur;
         }
 
+        function togglePanelRw(panelId, buttonId) {
+            const panel = document.getElementById(panelId);
+            const button = document.getElementById(buttonId);
+            if (!panel || !button) return;
+            const hidden = panel.classList.toggle('d-none');
+            button.innerText = hidden ? 'Unhide' : 'Hide';
+        }
+
         function toggleTabelRt() {
             let el = document.getElementById('containerTabelRt');
             let btn = document.getElementById('btnToggleRt');
@@ -2825,14 +2847,19 @@ Format JSON wajib:
 
             let emailUser = session.user.email;
             let badge = document.getElementById('userBadgeRole');
+            const meta = session.user.user_metadata || {};
+            const namaLogin = String(meta.nama_lengkap || meta.full_name || meta.name || (emailUser || '').split('@')[0] || 'Pengguna').trim();
+            const sapaan = document.getElementById('sapaanUser');
+            if (sapaan) sapaan.textContent = `Selamat datang, ${namaLogin}`;
+            if (badge) badge.innerText = `👋 ${namaLogin}`;
 
             if (emailUser === "hadiatpermana@gmail.com") {
                 isBendahara = true;
-                badge.innerText = "👑 Bendahara RW";
+                badge.innerText = `👋 ${namaLogin} · Bendahara RW`;
                 document.getElementById('formKasRW').classList.remove('d-none');
             } else {
                 isBendahara = false;
-                badge.innerText = "🔍 Monitoring (Read-Only)";
+                badge.innerText = `👋 ${namaLogin} · Monitoring`;
                 document.getElementById('formKasRW').classList.add('d-none');
             }
 
