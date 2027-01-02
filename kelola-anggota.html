@@ -33,7 +33,7 @@ const $ = id => document.getElementById(id);
 async function muat() {
     const { data: { session } } = await _sb.auth.getSession();
     if (!session) return location.href = 'index.html';
-    const { data, error } = await _sb.from('rw_members').select('id,full_name,nik,rt_code').eq('role', 'warga').eq('membership_status', 'pending');
+    const { data, error } = await _sb.rpc('daftar_warga_pending');
     const box = $('daftar');
     box.textContent = error ? 'Gagal memuat: ' + error.message : data.length ? '' : 'Tidak ada yang menunggu. Halaman ini hanya untuk admin RW.';
     (data || []).forEach(m => {
